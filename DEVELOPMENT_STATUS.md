@@ -35,6 +35,7 @@
 - Lead list/create/detail/update routes enforce server-side owner and division scope and write transactional audit/activity records.
 - Follow-up schedule/complete routes and an authorized, deduplicated `/api/cron/follow-ups` reminder job are implemented.
 - Audit log, notification, sales target, and private Vercel Blob attachment route handlers are implemented with authorization and no-store responses.
+- Administrator user-management UI is implemented against the secured user/division APIs, including account creation, division/role assignment, password reset, activation and deactivation actions.
 - The Prisma initial migration and safe master-data seed are committed; `npm run admin:create` is a deliberate interactive bootstrap command.
 - Node.js 22 is pinned in `.nvmrc`; `npm run verify` is the combined local verification gate.
 - `vercel.json` now uses the unified verification build and LeadAxis-specific security headers without legacy external media or form endpoints.
@@ -42,18 +43,19 @@
 ## In progress
 
 - Finish moving all dashboard mutations, import/export, pipeline views, reports, targets, and notifications from the prototype shell to server APIs.
-- Connect the committed Prisma migration to an isolated Neon database and run API integration/e2e tests against it.
+- Complete the remaining dashboard workflows: pipeline views, reports, targets, notifications, settings, and full lead detail/calendar UI.
+- Add API integration/e2e tests against the provisioned Neon environments.
 - Implement report exports, full admin settings, saved filters, Kanban/calendar UI, and production data import workflows.
 
 ## Not yet verified
 
-- Applying the migration and seed against a real Neon database.
+- Applying the migration and seed against the provisioned Neon production database: verified; Prisma reports the database schema is up to date and the Studio/EdTech seed is present.
 - API integration and Playwright e2e coverage against configured infrastructure.
-- Dashboard UI wiring for all server-backed mutations and admin/reporting screens.
+- Dashboard UI wiring for all server-backed mutations and admin/reporting screens; user management is now wired, while pipeline/reports/settings remain.
 - Applying the attachment migration and exercising private Blob access with a configured store.
 - Complete import/export/report modules, audit-log UI, and settings UI.
-- Vercel production environment configuration and end-to-end cron verification.
+- Vercel production environment configuration: Neon connection, `DIRECT_URL`, `SESSION_SECRET`, and `CRON_SECRET` are configured; end-to-end cron execution remains unverified.
 
 ## Honest deployment status
 
-The GitHub/Vercel code path is synchronized and the Next production build is green, but the application must not be described as production-ready until the unchecked Neon, Blob, integration-test, and UI workflow items above are implemented and verified.
+The GitHub/Vercel code path is synchronized, Neon migrations are applied, and the Next production build is green, but the application must not be described as production-ready until the unchecked Blob, integration-test, cron, and remaining UI workflow items above are implemented and verified.
