@@ -1,43 +1,38 @@
-# Closing Gap Studio
+# LeadAxis
 
-Premium graphic design and web design website for Closing Gap Studio.
+LeadAxis is an internal sales and lead-management workspace for Studio and EdTech teams.
 
-## Pages
+## Current implementation
 
-- `/` - Home page for the studio, services, proof section, and contact CTA.
-- `/gallery` - Poster gallery with selected campaign, flyer, and poster work.
-- `/gallery.html` - Direct static gallery page, also generated for compatibility.
+The repository currently contains the responsive LeadAxis dashboard UI built with React, TypeScript, Vite, and Lucide React. The current browser experience includes:
 
-## Tech Stack
+- Overview metrics and lead distribution
+- Searchable, division-filtered lead table
+- Daily focus checklist
+- Add-lead workflow with in-session list updates
+- Collapsible navigation and responsive mobile layout
+- Light and dark modes
 
-- React
-- TypeScript
-- Vite
-- Framer Motion
-- Lucide React
+The PostgreSQL/Prisma data model is defined in `prisma/schema.prisma`. The current UI still uses browser-session state until the Next.js server runtime, authentication, and database services are added.
 
-## Local Development
+## Local development
 
 ```bash
 npm install
 npm run dev
 ```
 
-## Production Build
+## Verification
 
 ```bash
 npm run build
+npm run lint
 ```
 
-The production output is generated in `dist/`.
+## Product architecture target
 
-## Vercel
+The target production architecture is Next.js App Router on Vercel, Neon PostgreSQL through Prisma, Argon2id password hashing, database-backed sessions, server-side authorization, private Vercel Blob attachments, and Vercel Cron reminder processing.
 
-This repo includes `vercel.json` with:
+Do not treat the current Vite build as production-ready CRM infrastructure. See [`DEVELOPMENT_STATUS.md`](DEVELOPMENT_STATUS.md) for the verified state and remaining implementation work.
 
-- Framework: Vite
-- Build command: `npm run build`
-- Output directory: `dist`
-- Rewrite: `/gallery` to `/gallery.html`
-
-In Vercel, import `CGSupportDesk/CG_Studio` from GitHub and keep the default project settings.
+See [`AGENTS.md`](AGENTS.md) for coding and authorization rules, [`DEPLOYMENT.md`](DEPLOYMENT.md) for the Vercel/Neon contract, and [`.env.example`](.env.example) for required server-only variables.

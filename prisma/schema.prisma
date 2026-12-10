@@ -1,0 +1,231 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  ADMIN
+  SALES_EXECUTIVE
+}
+
+enum AccountStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum LeadClassification {
+  HOT
+  COLD
+}
+
+enum PipelineStage {
+  NEW_LEAD
+  CONTACTED
+  FOLLOW_UP
+  INTERESTED
+  PROPOSAL_SENT
+  NEGOTIATION
+  CONVERTED
+  LOST
+}
+
+enum ActivityType {
+  COMMENT
+  CALL
+  WHATSAPP
+  INSTAGRAM
+  EMAIL
+  STAGE_CHANGE
+  FOLLOW_UP_SCHEDULED
+  FOLLOW_UP_COMPLETED
+  ASSIGNMENT_CHANGED
+}
+
+enum FollowUpStatus {
+  PENDING
+  COMPLETED
+  CANCELLED
+}
+
+model Division {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  users       User[]
+  leads       Lead[]
+  targets     SalesTarget[]
+}
+
+model User {
+  id                    String        @id @default(cuid())
+  employeeId            String        @unique
+  name                  String
+  username              String        @unique
+  usernameNormalized    String        @unique
+  email                 String?
+  phone                 String?
+  passwordHash          String
+  role                  Role          @default(SALES_EXECUTIVE)
+  status                AccountStatus @default(ACTIVE)
+  forcePasswordChange   Boolean       @default(true)
+  lastLoginAt           DateTime?
+  divisionId            String
+  division              Division      @relation(fields: [divisionId], references: [id])
+  ownedLeads            Lead[]        @relation("LeadOwner")
+  createdLeads          Lead[]        @relation("LeadCreator")
+  updatedLeads          Lead[]        @relation("LeadUpdater")
+  activities            Activity[]
+  followUps             FollowUp[]
+  sessions              Session[]
+  notifications         Notification[]
+  targets               SalesTarget[]
+  auditLogs             AuditLog[]
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+
+  @@index([divisionId, status])
+  @@index([role, status])
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  revokedAt DateTime?
+
+  @@index([userId, expiresAt])
+}
+
+model Lead {
+  id                 String            @id @default(cuid())
+  reference           String            @unique
+  businessName        String
+  leadLink            String?
+  phone               String?
+  email               String?
+  ownerName           String?
+  classification      LeadClassification @default(COLD)
+  stage               PipelineStage    @default(NEW_LEAD)
+  contactChannels     String[]
+  source              String?
+  serviceInterest     String?
+  priority            String?
+  estimatedValue      Decimal?         @db.Decimal(12, 2)
+  quotedValue         Decimal?         @db.Decimal(12, 2)
+  convertedValue      Decimal?         @db.Decimal(12, 2)
+  convertedAt         DateTime?
+  lostReason          String?
+  alternativePhone    String?
+  website             String?
+  instagramProfile    String?
+  address             String?
+  tags                String[]
+  archivedAt          DateTime?
+  nextFollowUpAt      DateTime?
+  version             Int               @default(1)
+  lastContactedAt     DateTime?
+  divisionId          String
+  division            Division          @relation(fields: [divisionId], references: [id])
+  ownerId             String
+  owner               User              @relation("LeadOwner", fields: [ownerId], references: [id])
+  createdById         String
+  createdBy           User              @relation("LeadCreator", fields: [createdById], references: [id])
+  updatedById         String
+  updatedBy           User              @relation("LeadUpdater", fields: [updatedById], references: [id])
+  activities          Activity[]
+  followUps           FollowUp[]
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+
+  @@index([divisionId, ownerId, archivedAt])
+  @@index([stage, classification])
+  @@index([nextFollowUpAt])
+}
+
+model Activity {
+  id        String       @id @default(cuid())
+  type      ActivityType
+  body      String
+  metadata  Json?
+  leadId    String
+  lead      Lead         @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User         @relation(fields: [userId], references: [id])
+  createdAt DateTime     @default(now())
+
+  @@index([leadId, createdAt])
+}
+
+model FollowUp {
+  id          String        @id @default(cuid())
+  scheduledAt DateTime
+  completedAt DateTime?
+  status      FollowUpStatus @default(PENDING)
+  note        String?
+  leadId      String
+  lead        Lead          @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User          @relation(fields: [userId], references: [id])
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@index([userId, status, scheduledAt])
+  @@index([status, scheduledAt])
+}
+
+model SalesTarget {
+  id              String   @id @default(cuid())
+  month           DateTime
+  leadTarget      Int?
+  conversionTarget Int?
+  revenueTarget   Decimal? @db.Decimal(12, 2)
+  userId          String?
+  user            User?    @relation(fields: [userId], references: [id])
+  divisionId      String
+  division        Division @relation(fields: [divisionId], references: [id])
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([month, userId, divisionId])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  title     String
+  body      String
+  readAt    DateTime?
+  dedupeKey String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@index([userId, readAt, createdAt])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  action     String
+  entityType String
+  entityId   String
+  before     Json?
+  after      Json?
+  ipAddress  String?
+  userAgent  String?
+  userId     String
+  user       User     @relation(fields: [userId], references: [id])
+  createdAt  DateTime @default(now())
+
+  @@index([entityType, entityId, createdAt])
+  @@index([userId, createdAt])
+}
