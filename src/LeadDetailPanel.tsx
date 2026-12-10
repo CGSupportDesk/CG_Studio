@@ -1,0 +1,69 @@
+'use client'
+
+import { FormEvent, useCallback, useEffect, useState } from 'react'
+import { CalendarClock, MessageSquare, Phone, RefreshCw, X } from 'lucide-react'
+
+type LeadSummary = { dbId: string; business: string; classification: 'Hot' | 'Cold'; stage: string; owner: string; division: string }
+type Activity = { id: string; type: string; body: string; createdAt: string; user?: { name?: string | null; username?: string | null } | null }
+type FollowUp = { id: string; scheduledAt: string; status: string; note: string | null }
+type LeadDetail = LeadSummary & { version: number; phone: string | null; email: string | null; leadLink: string | null; nextFollowUpAt: string | null; activities: Activity[]; followUps: FollowUp[] }
+
+export default function LeadDetailPanel({ lead, onClose, notify }: { lead: LeadSummary; onClose: () => void; notify: (message: string) => void }) {
+  const [detail, setDetail] = useState<LeadDetail | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [activityType, setActivityType] = useState('COMMENT')
+  const [activityBody, setActivityBody] = useState('')
+  const [followUpDate, setFollowUpDate] = useState('')
+  const [followUpNote, setFollowUpNote] = useState('')
+  const [saving, setSaving] = useState(false)
+
+  const load = useCallback(async () => {
+    setLoading(true); setError('')
+    const response = await fetch(`/api/leads/${lead.dbId}`)
+    const payload = await response.json().catch(() => ({}))
+    if (!response.ok) setError(payload.error ?? 'Unable to load lead')
+    else setDetail(mapDetail(payload.lead))
+    setLoading(false)
+  }, [lead.dbId])
+  useEffect(() => { void Promise.resolve().then(load) }, [load])
+
+  async function addActivity(event: FormEvent) {
+    event.preventDefault(); if (!activityBody.trim()) return; setSaving(true)
+    const response = await fetch(`/api/leads/${lead.dbId}/activities`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: activityType, body: activityBody }) })
+    const payload = await response.json().catch(() => ({})); setSaving(false)
+    if (!response.ok) { setError(payload.error ?? 'Unable to record activity'); return }
+    setActivityBody(''); notify('Lead activity recorded'); await load()
+  }
+
+  async function scheduleFollowUp(event: FormEvent) {
+    event.preventDefault(); if (!followUpDate) return; setSaving(true)
+    const response = await fetch(`/api/leads/${lead.dbId}/follow-ups`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ scheduledAt: new Date(`${followUpDate}T09:00:00`).toISOString(), note: followUpNote }) })
+    const payload = await response.json().catch(() => ({})); setSaving(false)
+    if (!response.ok) { setError(payload.error ?? 'Unable to schedule follow-up'); return }
+    setFollowUpDate(''); setFollowUpNote(''); notify('Follow-up scheduled'); await load()
+  }
+
+  async function updateLead(patch: Record<string, unknown>) {
+    if (!detail) return; setSaving(true)
+    const response = await fetch(`/api/leads/${lead.dbId}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...patch, expectedVersion: detail.version }) })
+    const payload = await response.json().catch(() => ({})); setSaving(false)
+    if (!response.ok) { setError(payload.error ?? 'Unable to update lead'); return }
+    notify('Lead updated'); await load()
+  }
+
+  return <div className="modal-backdrop" onClick={onClose}><section className="modal lead-detail-modal" onClick={event => event.stopPropagation()}><div className="modal-head"><div><div className="eyebrow">Lead detail</div><h2>{lead.business}</h2><p>{lead.division} · {lead.owner} · {lead.stage}</p></div><button className="icon-btn" onClick={onClose} aria-label="Close lead detail"><X size={19} /></button></div>
+    {loading ? <div className="empty">Loading lead history…</div> : error ? <div className="form-error" role="alert">{error}</div> : detail && <>
+      <div className="detail-summary"><span className={`division-pill ${detail.classification === 'Hot' ? 'studio' : 'edtech'}`}>{detail.classification}</span><select value={detail.stage.replaceAll(' ', '_').toUpperCase()} onChange={event => void updateLead({ stage: event.target.value })} disabled={saving} aria-label="Pipeline stage"><option value="NEW_LEAD">New Lead</option><option value="CONTACTED">Contacted</option><option value="FOLLOW_UP">Follow-up</option><option value="INTERESTED">Interested</option><option value="PROPOSAL_SENT">Proposal Sent</option><option value="NEGOTIATION">Negotiation</option><option value="CONVERTED">Converted</option><option value="LOST">Lost</option></select><button className="button secondary" onClick={() => void updateLead({ classification: detail.classification === 'Hot' ? 'COLD' : 'HOT' })} disabled={saving}>{detail.classification === 'Hot' ? 'Mark cold' : 'Mark hot'}</button></div>
+      <div className="detail-grid"><section><h3>Contact</h3><p>{detail.phone || 'No phone recorded'}</p><p>{detail.email || 'No email recorded'}</p>{detail.leadLink && <p><a href={detail.leadLink} target="_blank" rel="noreferrer">Open lead link</a></p>}</section><section><h3>Next follow-up</h3><p>{detail.nextFollowUpAt ? new Date(detail.nextFollowUpAt).toLocaleString('en-IN') : 'Not scheduled'}</p></section></div>
+      <form className="detail-form" onSubmit={addActivity}><h3>Record interaction</h3><div className="form-grid"><label>Type<select value={activityType} onChange={event => setActivityType(event.target.value)}><option value="COMMENT">Comment</option><option value="CALL">Call</option><option value="WHATSAPP">WhatsApp</option><option value="INSTAGRAM">Instagram</option><option value="EMAIL">Email</option></select></label><label className="wide">Notes<textarea value={activityBody} onChange={event => setActivityBody(event.target.value)} required rows={2} placeholder="What happened?" /></label></div><button className="button primary" disabled={saving}><MessageSquare size={16} /> Record activity</button></form>
+      <form className="detail-form" onSubmit={scheduleFollowUp}><h3>Schedule follow-up</h3><div className="form-grid"><label>Date<input type="date" value={followUpDate} onChange={event => setFollowUpDate(event.target.value)} required /></label><label>Note<input value={followUpNote} onChange={event => setFollowUpNote(event.target.value)} placeholder="Call back with proposal" /></label></div><button className="button secondary" disabled={saving}><CalendarClock size={16} /> Schedule</button></form>
+      <section className="activity-history"><div className="panel-header"><h3>Activity history</h3><button className="icon-btn" onClick={() => void load()} aria-label="Refresh history"><RefreshCw size={16} /></button></div>{detail.activities.length === 0 ? <div className="empty">No activity recorded yet.</div> : detail.activities.map(activity => <article className="activity-item" key={activity.id}><div className="activity-icon"><Phone size={14} /></div><div><strong>{activity.type.replaceAll('_', ' ')}</strong><p>{activity.body}</p><small>{activity.user?.name || activity.user?.username || 'Workspace user'} · {new Date(activity.createdAt).toLocaleString('en-IN')}</small></div></article>)}</section>
+    </>}
+  </section></div>
+}
+
+function mapDetail(value: Record<string, unknown>): LeadDetail {
+  const division = value.division as { name?: string } | undefined; const owner = value.owner as { name?: string } | undefined
+  return { dbId: String(value.id), business: String(value.businessName), classification: value.classification === 'HOT' ? 'Hot' : 'Cold', stage: String(value.stage).replaceAll('_', ' ').replace(/\b\w/g, character => character.toUpperCase()), owner: owner?.name || 'Unassigned', division: division?.name || 'Unknown', version: Number(value.version), phone: (value.phone as string | null) ?? null, email: (value.email as string | null) ?? null, leadLink: (value.leadLink as string | null) ?? null, nextFollowUpAt: (value.nextFollowUpAt as string | null) ?? null, activities: (value.activities as Activity[] | undefined) ?? [], followUps: (value.followUps as FollowUp[] | undefined) ?? [] }
+}
