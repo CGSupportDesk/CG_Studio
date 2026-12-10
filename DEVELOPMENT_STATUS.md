@@ -66,9 +66,8 @@
 - API integration coverage and authenticated Playwright e2e coverage against isolated test infrastructure; the public authentication boundary smoke suite is verified.
 - The latest Remember me browser assertion is locally present but not yet verified on the public alias because the corresponding Vercel deployment was rejected by build-rate limiting.
 - Real Blob storage access, because no Vercel Blob store/token is configured yet.
-- Dashboard UI wiring for message-template and administrator configuration workflows.
 - Vercel production environment configuration: Neon connection, `DIRECT_URL`, `SESSION_SECRET`, and `CRON_SECRET` are configured; end-to-end cron execution remains unverified.
 
 ## Honest deployment status
 
-The GitHub/Vercel code path is synchronized, Neon migrations are applied, and the Next production build plus public authentication smoke tests are green, but the application must not be described as production-ready until the unchecked Blob, integration-test, cron, and remaining UI workflow items above are implemented and verified.
+The GitHub code path is synchronized, Neon migrations are applied, and the Next production build plus local verification are green. The primary Vercel alias is currently blocked by a provider-reported build-rate limit, so the latest public deployment and Remember me browser assertion remain unverified; the application must not be described as production-ready until that deployment, Blob, integration-test, and cron verification is complete.
