@@ -1,0 +1,72 @@
+'use client'
+
+import { FormEvent, useCallback, useEffect, useState } from 'react'
+import { KeyRound, Plus, RefreshCw, UserCheck, UserX, X } from 'lucide-react'
+
+type Division = { id: string; name: string }
+type ManagedUser = { id: string; employeeId: string; name: string; username: string; email: string | null; phone: string | null; role: 'ADMIN' | 'SALES_EXECUTIVE'; status: 'ACTIVE' | 'INACTIVE'; forcePasswordChange: boolean; lastLoginAt: string | null; division: { name: string }; _count: { ownedLeads: number; followUps: number } }
+
+export default function AdminUsers({ notify }: { notify: (message: string) => void }) {
+  const [users, setUsers] = useState<ManagedUser[]>([])
+  const [divisions, setDivisions] = useState<Division[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [showForm, setShowForm] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [formError, setFormError] = useState('')
+  const [name, setName] = useState('')
+  const [username, setUsername] = useState('')
+  const [email, setEmail] = useState('')
+  const [phone, setPhone] = useState('')
+  const [password, setPassword] = useState('')
+  const [divisionId, setDivisionId] = useState('')
+  const [role, setRole] = useState<'ADMIN' | 'SALES_EXECUTIVE'>('SALES_EXECUTIVE')
+
+  const load = useCallback(async () => {
+    setLoading(true); setError('')
+    try {
+      const [usersResponse, divisionsResponse] = await Promise.all([fetch('/api/users'), fetch('/api/divisions')])
+      const usersPayload = await usersResponse.json().catch(() => ({})); const divisionsPayload = await divisionsResponse.json().catch(() => ({}))
+      if (!usersResponse.ok) throw new Error(usersPayload.error ?? 'Unable to load users')
+      if (!divisionsResponse.ok) throw new Error(divisionsPayload.error ?? 'Unable to load divisions')
+      setUsers(usersPayload.users ?? []); setDivisions((divisionsPayload.divisions ?? []).map((division: Division) => ({ id: division.id, name: division.name })))
+      if (divisionsPayload.divisions?.[0]) setDivisionId(current => current || divisionsPayload.divisions[0].id)
+    } catch (loadError) { setError(loadError instanceof Error ? loadError.message : 'Unable to load users') } finally { setLoading(false) }
+  }, [])
+
+  useEffect(() => { void Promise.resolve().then(load) }, [load])
+
+  function generatePassword() { setPassword(`LeadAxis${crypto.randomUUID().replaceAll('-', '').slice(0, 8)}!`) }
+  function resetForm() { setName(''); setUsername(''); setEmail(''); setPhone(''); setPassword(''); setRole('SALES_EXECUTIVE'); setFormError('') }
+  function closeForm() { setShowForm(false); resetForm() }
+
+  async function createUser(event: FormEvent) {
+    event.preventDefault(); setSaving(true); setFormError('')
+    const response = await fetch('/api/users', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, username, email, phone, password, divisionId, role, status: 'ACTIVE' }) })
+    const payload = await response.json().catch(() => ({})); setSaving(false)
+    if (!response.ok) { setFormError(payload.error ?? 'Unable to create user'); return }
+    closeForm(); notify(`User ${username} created with a forced first-login password change`); await load()
+  }
+
+  async function changeStatus(user: ManagedUser) {
+    const status = user.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE'
+    const response = await fetch(`/api/users/${user.id}/status`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status }) })
+    const payload = await response.json().catch(() => ({})); if (!response.ok) { notify(payload.error ?? 'Unable to update account'); return }
+    notify(`${user.username} ${status === 'ACTIVE' ? 'activated' : 'deactivated'}`); await load()
+  }
+
+  async function resetPassword(user: ManagedUser) {
+    const nextPassword = window.prompt(`Enter a new temporary password for ${user.username}. It must be 12+ characters with upper/lowercase and a number.`)
+    if (!nextPassword) return
+    const response = await fetch(`/api/users/${user.id}/password`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: nextPassword }) })
+    const payload = await response.json().catch(() => ({})); if (!response.ok) { notify(payload.error ?? 'Unable to reset password'); return }
+    notify(`Password reset for ${user.username}; active sessions were revoked`)
+  }
+
+  return <section className="panel admin-users-panel">
+    <div className="panel-header"><div><div className="eyebrow">Administration</div><h2>User management</h2><p>Create accounts, assign divisions and control access without bypassing server authorization.</p></div><div className="heading-actions"><button className="button secondary" onClick={() => void load()}><RefreshCw size={16} /> Refresh</button><button className="button primary" onClick={() => { resetForm(); setShowForm(true) }}><Plus size={16} /> Add user</button></div></div>
+    {error && <div className="form-error" role="alert">{error}</div>}
+    <div className="table-wrap">{loading ? <div className="empty">Loading users…</div> : users.length === 0 ? <div className="empty">No users found. Create the first employee account.</div> : <table><thead><tr><th>Employee</th><th>Division</th><th>Role</th><th>Leads</th><th>Follow-ups</th><th>Status</th><th>Actions</th></tr></thead><tbody>{users.map(user => <tr key={user.id}><td><div className="lead-name"><div className="avatar avatar-blue">{user.name.slice(0, 2).toUpperCase()}</div><div><strong>{user.name}</strong><span>{user.employeeId} · @{user.username}</span></div></div></td><td>{user.division.name}</td><td>{user.role === 'ADMIN' ? 'Administrator' : 'Sales executive'}</td><td>{user._count.ownedLeads}</td><td>{user._count.followUps}</td><td><span className={`division-pill ${user.status === 'ACTIVE' ? 'edtech' : 'studio'}`}>{user.status}</span></td><td><div className="heading-actions"><button className="row-more" onClick={() => void resetPassword(user)} aria-label={`Reset password for ${user.username}`} title="Reset password"><KeyRound size={16} /></button><button className="row-more" onClick={() => void changeStatus(user)} aria-label={`${user.status === 'ACTIVE' ? 'Deactivate' : 'Activate'} ${user.username}`} title={user.status === 'ACTIVE' ? 'Deactivate account' : 'Activate account'}>{user.status === 'ACTIVE' ? <UserX size={16} /> : <UserCheck size={16} />}</button></div></td></tr>)}</tbody></table>}</div>
+    {showForm && <div className="modal-backdrop" onClick={closeForm}><form className="modal" onSubmit={createUser} onClick={event => event.stopPropagation()}><div className="modal-head"><div><div className="eyebrow">Administrator action</div><h2>Create user</h2><p>The account will be required to change this password on first sign-in.</p></div><button type="button" className="icon-btn" onClick={closeForm} aria-label="Close"><X size={19} /></button></div><div className="form-grid"><label>Employee name<input value={name} onChange={event => setName(event.target.value)} required /></label><label>Username<input value={username} onChange={event => setUsername(event.target.value)} required minLength={3} /></label><label>Email<input type="email" value={email} onChange={event => setEmail(event.target.value)} /></label><label>Phone<input value={phone} onChange={event => setPhone(event.target.value)} /></label><label>Temporary password<div className="password-field"><input type="text" value={password} onChange={event => setPassword(event.target.value)} required minLength={12} /><button type="button" onClick={generatePassword}>Generate</button></div></label><label>Division<select value={divisionId} onChange={event => setDivisionId(event.target.value)} required><option value="">Select division</option>{divisions.map(division => <option key={division.id} value={division.id}>{division.name}</option>)}</select></label><label>Role<select value={role} onChange={event => setRole(event.target.value as 'ADMIN' | 'SALES_EXECUTIVE')}><option value="SALES_EXECUTIVE">Sales executive</option><option value="ADMIN">Administrator</option></select></label></div>{formError && <div className="form-error" role="alert">{formError}</div>}<div className="modal-foot"><button type="button" className="button secondary" onClick={closeForm}>Cancel</button><button type="submit" className="button primary" disabled={saving}>{saving ? 'Creating…' : 'Create user'}</button></div></form></div>}
+  </section>
+}
