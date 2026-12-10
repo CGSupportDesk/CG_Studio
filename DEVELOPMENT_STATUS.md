@@ -37,6 +37,7 @@
 - Audit log, notification, sales target, and private Vercel Blob attachment route handlers are implemented with authorization and no-store responses.
 - Administrator user-management UI is implemented against the secured user/division APIs, including account creation, division/role assignment, password reset, activation and deactivation actions.
 - Lead detail, activity history, contact logging, stage/classification updates, follow-up scheduling, and private attachment controls are implemented.
+- Administrator archive and restore controls are implemented with server-side role checks, optimistic versioning, and audit events.
 - Persistent Kanban pipeline board is implemented with drag-and-drop and stage validation through the transactional lead API.
 - User-scoped saved lead filters are persisted in PostgreSQL and exposed through a protected API with create, apply, and delete controls.
 - Follow-up calendar/action-center, performance reports with CSV export, notifications, audit-log UI, and role-aware navigation are implemented.

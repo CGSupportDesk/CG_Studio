@@ -18,7 +18,7 @@ const stages = [
 type Stage = typeof stages[number][0]
 type PipelineLead = { dbId: string; version: number; business: string; owner: string; division: string; classification: 'Hot' | 'Cold'; stage: Stage; value: string; nextFollowUpAt: string | null }
 
-export default function PipelineView({ notify }: { notify: (message: string) => void }) {
+export default function PipelineView({ notify, isAdmin = false }: { notify: (message: string) => void; isAdmin?: boolean }) {
   const [leads, setLeads] = useState<PipelineLead[]>([])
   const [query, setQuery] = useState('')
   const [loading, setLoading] = useState(true)
@@ -65,7 +65,7 @@ export default function PipelineView({ notify }: { notify: (message: string) => 
     <div className="pipeline-toolbar"><div className="filter-search"><Search size={16} /><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search pipeline..." aria-label="Search pipeline" /></div><span>{visible.length} visible leads</span></div>
     {error && <div className="form-error" role="alert">{error}</div>}
     {loading ? <div className="empty">Loading pipeline…</div> : <div className="kanban-board">{stages.map(([stage, label]) => <section className="kanban-column" key={stage} onDragOver={event => event.preventDefault()} onDrop={event => { event.preventDefault(); const lead = visible.find(item => item.dbId === (dragged ?? event.dataTransfer.getData('text/plain'))); if (lead) void move(lead, stage) }}><div className="kanban-column-head"><strong>{label}</strong><span>{visible.filter(lead => lead.stage === stage).length}</span></div><div className="kanban-cards">{visible.filter(lead => lead.stage === stage).map(lead => <article className={`kanban-card ${saving === lead.dbId ? 'is-saving' : ''}`} key={lead.dbId} draggable onDragStart={event => { setDragged(lead.dbId); event.dataTransfer.setData('text/plain', lead.dbId) }} onDragEnd={() => setDragged(null)}><div className="kanban-card-top"><button className="kanban-card-title" onClick={() => setSelected(lead)}>{lead.business}</button><GripVertical size={15} /></div><p>{lead.owner} · {lead.division}</p><div className="kanban-card-meta"><span className={lead.classification === 'Hot' ? 'hot-pill' : 'cold-pill'}>{lead.classification}</span><span>{lead.value}</span></div><select value={lead.stage} onChange={event => void move(lead, event.target.value as Stage)} aria-label={`Move ${lead.business}`} disabled={saving === lead.dbId}>{stages.map(([value, name]) => <option key={value} value={value}>{name}</option>)}</select>{lead.nextFollowUpAt && <small>Next: {new Date(lead.nextFollowUpAt).toLocaleDateString('en-IN')}</small>}</article>)}{visible.filter(lead => lead.stage === stage).length === 0 && <div className="kanban-empty">Drop leads here</div>}</div></section>)}</div>}
-    {selected && <LeadDetailPanel lead={selected} onClose={() => setSelected(null)} notify={notify} />}
+    {selected && <LeadDetailPanel lead={selected} onClose={() => { setSelected(null); void load() }} notify={notify} isAdmin={isAdmin} />}
   </section>
 }
 
