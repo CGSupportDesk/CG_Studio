@@ -17,7 +17,7 @@ dist-ssr
 Finovate/
 qa/
 release/
-!qa/
+qa/*
 !qa/leadaxis.test.ts
 
 # Editor directories and files
