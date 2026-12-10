@@ -30,6 +30,7 @@
 - The dashboard now exposes an Import leads file picker that validates and replaces the current working set from a CSV file.
 - User and administrator operating guidance is documented in `USER_GUIDE.md` and `ADMIN_GUIDE.md`.
 - Password strength and username-reuse checks are implemented in `src/lib/password-policy.ts` and covered by Vitest.
+- Server-only environment validation is implemented in `src/lib/env.ts` and covered by Vitest.
 - Node.js 22 is pinned in `.nvmrc`; `npm run verify` is the combined local verification gate.
 - `vercel.json` now uses the unified verification build and LeadAxis-specific security headers without legacy external media or form endpoints.
 

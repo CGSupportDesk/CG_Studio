@@ -6,6 +6,7 @@ import { changeLeadStage } from '../src/lib/lead-workflow'
 import { createSessionToken, hashSessionToken, sessionExpiry } from '../src/lib/session'
 import { parseLeadsFromCsv, serializeLeadsToCsv } from '../src/lib/csv'
 import { validatePassword } from '../src/lib/password-policy'
+import { readServerEnv } from '../src/lib/env'
 
 const admin = { id: 'admin', role: 'ADMIN' as const, divisionId: 'studio', status: 'ACTIVE' as const }
 const studioOwner = { id: 'owner-1', role: 'SALES_EXECUTIVE' as const, divisionId: 'studio', status: 'ACTIVE' as const }
@@ -77,5 +78,13 @@ describe('LeadAxis password policy', () => {
     expect(validatePassword('lowercaseonly12', 'amal').valid).toBe(false)
     expect(validatePassword('SecurePassword12', 'amal').valid).toBe(true)
     expect(validatePassword('AmalSecure12', 'amal').valid).toBe(false)
+  })
+})
+
+describe('LeadAxis server environment', () => {
+  it('requires server-only values and rejects client-prefixed secrets', () => {
+    expect(() => readServerEnv({})).toThrow('DATABASE_URL')
+    expect(() => readServerEnv({ DATABASE_URL: 'postgres://db', SESSION_SECRET: 'session', CRON_SECRET: 'cron', VITE_SESSION_SECRET: 'leak' })).toThrow('VITE_')
+    expect(readServerEnv({ DATABASE_URL: 'postgres://db', SESSION_SECRET: 'session', CRON_SECRET: 'cron' })).toEqual({ databaseUrl: 'postgres://db', sessionSecret: 'session', cronSecret: 'cron' })
   })
 })
