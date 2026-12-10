@@ -46,6 +46,7 @@
 - Administrator-managed, division-scoped message templates are persisted in PostgreSQL with protected CRUD APIs, audit events, and a functional settings screen.
 - Administrator workspace settings are persisted in PostgreSQL with validated organization, timezone, currency, date-format, working-day, reminder, and notification preferences.
 - Login includes an explicit Remember me control with server-side 8-hour default sessions and optional 30-day remembered sessions.
+- All mutating API requests now pass through a centralized same-origin guard when browsers provide an Origin header; cross-origin browser writes are rejected before route handlers execute.
 - Follow-up calendar/action-center, performance reports with CSV export, notifications, audit-log UI, and role-aware navigation are implemented.
 - Settings is now a functional account/security screen with password rotation and active-session revocation.
 - The Prisma initial migration and safe master-data seed are committed; `npm run admin:create` is a deliberate interactive bootstrap command.

@@ -17,6 +17,7 @@ Authorization is deny-by-default. The shared rules in `src/lib/authz.ts` enforce
 - Validate all request bodies and query parameters.
 - Use Prisma parameters instead of string-built SQL.
 - Set secure headers and private/no-store caching for authenticated data.
+- The API middleware rejects browser mutations with a foreign Origin before route handlers execute; requests without an Origin are retained for server-to-server cron and tooling flows, which must authenticate independently.
 - Treat uploads as untrusted; validate type, size, filename, and private access before storage.
 - Validate server-only environment variables at startup with `src/lib/env.ts`; never mirror database, session, or cron secrets into `VITE_` variables.
 - Write audit events for authentication, assignment, archive/restore, stage, target, and permission changes.

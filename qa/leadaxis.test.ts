@@ -8,6 +8,8 @@ import { parseLeadsFromCsv, parseLeadsFromSpreadsheet, serializeLeadsToCsv } fro
 import * as XLSX from 'xlsx'
 import { validatePassword } from '../src/lib/password-policy'
 import { readServerEnv } from '../src/lib/env'
+import { middleware } from '../middleware'
+import { NextRequest } from 'next/server'
 
 const admin = { id: 'admin', role: 'ADMIN' as const, divisionId: 'studio', status: 'ACTIVE' as const }
 const studioOwner = { id: 'owner-1', role: 'SALES_EXECUTIVE' as const, divisionId: 'studio', status: 'ACTIVE' as const }
@@ -99,5 +101,14 @@ describe('LeadAxis server environment', () => {
     expect(() => readServerEnv({})).toThrow('DATABASE_URL')
     expect(() => readServerEnv({ DATABASE_URL: 'postgres://db', SESSION_SECRET: 'session', CRON_SECRET: 'cron', VITE_SESSION_SECRET: 'leak' })).toThrow('VITE_')
     expect(readServerEnv({ DATABASE_URL: 'postgres://db', SESSION_SECRET: 'session', CRON_SECRET: 'cron' })).toEqual({ databaseUrl: 'postgres://db', sessionSecret: 'session', cronSecret: 'cron' })
+  })
+})
+
+describe('LeadAxis API origin protection', () => {
+  it('rejects foreign browser origins for mutating requests', async () => {
+    const request = new NextRequest('https://leadaxis.example/api/leads', { method: 'POST', headers: { origin: 'https://evil.example' } })
+    const response = middleware(request)
+    expect(response.status).toBe(403)
+    await expect(response.json()).resolves.toMatchObject({ error: 'Cross-origin request blocked' })
   })
 })
