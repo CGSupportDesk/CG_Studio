@@ -7,6 +7,7 @@ test.describe('LeadAxis authentication boundary', () => {
     await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible()
     await expect(page.getByRole('textbox', { name: 'Username' })).toBeVisible()
     await expect(page.getByRole('textbox', { name: /Password/ })).toBeVisible()
+    await expect(page.getByRole('checkbox', { name: /Remember me/ })).toBeVisible()
   })
 
   test('toggles password visibility', async ({ page }) => {

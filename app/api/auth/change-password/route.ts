@@ -25,7 +25,7 @@ export async function POST(request: NextRequest) {
       await tx.auditLog.create({ data: { action: 'PASSWORD_CHANGED', entityType: 'User', entityId: user.id, userId: user.id } })
     })
     const response = NextResponse.json({ ok: true })
-    setSessionCookie(response, token)
+    setSessionCookie(response, token, true)
     return response
   } catch (error) {
     if (error instanceof z.ZodError) return NextResponse.json({ error: 'Enter a valid current and new password' }, { status: 422 })

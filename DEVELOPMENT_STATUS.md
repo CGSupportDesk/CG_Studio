@@ -44,6 +44,7 @@
 - Strict Excel (`.xlsx`/`.xls`) lead import is implemented alongside CSV with the same template validation, row limits, authorization, and transactional persistence.
 - Administrator-managed, division-scoped message templates are persisted in PostgreSQL with protected CRUD APIs, audit events, and a functional settings screen.
 - Administrator workspace settings are persisted in PostgreSQL with validated organization, timezone, currency, date-format, working-day, reminder, and notification preferences.
+- Login includes an explicit Remember me control with server-side 8-hour default sessions and optional 30-day remembered sessions.
 - Follow-up calendar/action-center, performance reports with CSV export, notifications, audit-log UI, and role-aware navigation are implemented.
 - Settings is now a functional account/security screen with password rotation and active-session revocation.
 - The Prisma initial migration and safe master-data seed are committed; `npm run admin:create` is a deliberate interactive bootstrap command.

@@ -1,5 +1,6 @@
 export const SESSION_COOKIE = 'leadaxis_session'
-export const SESSION_TTL_SECONDS = 60 * 60 * 24 * 30
+export const SESSION_TTL_SECONDS = 60 * 60 * 8
+export const REMEMBERED_SESSION_TTL_SECONDS = 60 * 60 * 24 * 30
 
 export function createSessionToken(): string {
   const bytes = new Uint8Array(32)
@@ -13,8 +14,12 @@ export async function hashSessionToken(token: string): Promise<string> {
   return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('')
 }
 
-export function sessionExpiry(now = new Date()): Date {
-  return new Date(now.getTime() + SESSION_TTL_SECONDS * 1000)
+export function sessionTtlSeconds(remember = false): number {
+  return remember ? REMEMBERED_SESSION_TTL_SECONDS : SESSION_TTL_SECONDS
+}
+
+export function sessionExpiry(now = new Date(), remember = true): Date {
+  return new Date(now.getTime() + sessionTtlSeconds(remember) * 1000)
 }
 
 export function sessionCookieOptions(isProduction = false): {
@@ -29,7 +34,7 @@ export function sessionCookieOptions(isProduction = false): {
     secure: isProduction,
     sameSite: 'lax',
     path: '/',
-    maxAge: SESSION_TTL_SECONDS,
+    maxAge: sessionTtlSeconds(true),
   }
 }
 

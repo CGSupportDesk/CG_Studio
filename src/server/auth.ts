@@ -1,8 +1,7 @@
 import argon2 from 'argon2'
 import { cookies } from 'next/headers'
 import type { NextRequest } from 'next/server'
-import { readServerEnv } from '../lib/env'
-import { SESSION_COOKIE, SESSION_TTL_SECONDS, createSessionToken, hashSessionToken, sessionCookieOptions, sessionExpiry } from '../lib/session'
+import { SESSION_COOKIE, createSessionToken, hashSessionToken, sessionCookieOptions, sessionExpiry, sessionTtlSeconds } from '../lib/session'
 import { prisma } from './prisma'
 import { requestIp } from './request'
 
@@ -22,8 +21,7 @@ export type CurrentUser = {
   division: { id: string; name: string }
 }
 
-export async function authenticate(username: string, password: string, request: NextRequest) {
-  const env = readServerEnv(process.env)
+export async function authenticate(username: string, password: string, request: NextRequest, remember = false) {
   const normalized = username.trim().toLowerCase()
   const ipAddress = requestIp(request)
   const since = new Date(Date.now() - RATE_WINDOW_MS)
@@ -40,10 +38,10 @@ export async function authenticate(username: string, password: string, request: 
 
   const token = createSessionToken()
   await prisma.$transaction([
-    prisma.session.create({ data: { tokenHash: await hashSessionToken(token), userId: user.id, expiresAt: sessionExpiry() } }),
+    prisma.session.create({ data: { tokenHash: await hashSessionToken(token), userId: user.id, expiresAt: sessionExpiry(new Date(), remember) } }),
     prisma.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } }),
   ])
-  return { token, user: serializeUser(user), remember: Boolean(env.sessionSecret) }
+  return { token, user: serializeUser(user), remember }
 }
 
 export async function getCurrentUser(request?: NextRequest): Promise<CurrentUser | null> {
@@ -61,8 +59,8 @@ export async function revokeCurrentSession(request?: NextRequest) {
   if (token) await prisma.session.updateMany({ where: { tokenHash: await hashSessionToken(token), revokedAt: null }, data: { revokedAt: new Date() } })
 }
 
-export function setSessionCookie(response: Response, token: string) {
-  response.headers.append('Set-Cookie', `${SESSION_COOKIE}=${token}; HttpOnly; Path=/; SameSite=Lax; Max-Age=${SESSION_TTL_SECONDS}${process.env.NODE_ENV === 'production' ? '; Secure' : ''}`)
+export function setSessionCookie(response: Response, token: string, remember = false) {
+  response.headers.append('Set-Cookie', `${SESSION_COOKIE}=${token}; HttpOnly; Path=/; SameSite=Lax; Max-Age=${sessionTtlSeconds(remember)}${process.env.NODE_ENV === 'production' ? '; Secure' : ''}`)
 }
 
 export function clearSessionCookie(response: Response) {
