@@ -38,6 +38,7 @@
 - Administrator user-management UI is implemented against the secured user/division APIs, including account creation, division/role assignment, password reset, activation and deactivation actions.
 - Lead detail, activity history, contact logging, stage/classification updates, follow-up scheduling, and private attachment controls are implemented.
 - Persistent Kanban pipeline board is implemented with drag-and-drop and stage validation through the transactional lead API.
+- User-scoped saved lead filters are persisted in PostgreSQL and exposed through a protected API with create, apply, and delete controls.
 - Follow-up calendar/action-center, performance reports with CSV export, notifications, audit-log UI, and role-aware navigation are implemented.
 - Settings is now a functional account/security screen with password rotation and active-session revocation.
 - The Prisma initial migration and safe master-data seed are committed; `npm run admin:create` is a deliberate interactive bootstrap command.
@@ -47,7 +48,7 @@
 
 ## In progress
 
-- Complete the remaining dashboard workflows: saved filters, message templates, richer calendar/report interactions, and administrator configuration/master-data settings.
+- Complete the remaining dashboard workflows: message templates, richer calendar/report interactions, and administrator configuration/master-data settings.
 - Add API integration tests against an isolated Neon test database and authenticated e2e coverage for each role and major CRM flow.
 - Complete production data-import workflows beyond the current strict CSV path, including Excel support and larger-file handling.
 
@@ -56,7 +57,7 @@
 - Applying the migration and seed against the provisioned Neon production database: verified; Prisma reports the database schema is up to date and the Studio/EdTech seed is present.
 - API integration coverage and authenticated Playwright e2e coverage against isolated test infrastructure; the public authentication boundary smoke suite is verified.
 - Real Blob storage access, because no Vercel Blob store/token is configured yet.
-- Dashboard UI wiring for saved-filter, template, and administrator configuration workflows.
+- Dashboard UI wiring for message-template and administrator configuration workflows.
 - Vercel production environment configuration: Neon connection, `DIRECT_URL`, `SESSION_SECRET`, and `CRON_SECRET` are configured; end-to-end cron execution remains unverified.
 
 ## Honest deployment status
