@@ -54,3 +54,12 @@
  .activity-item p{margin:4px 0;color:var(--ink);font-size:11px}
  .activity-item small{color:var(--muted);font-size:9px}
  .lead-detail-modal{width:min(720px,100%);max-height:calc(100vh - 40px);overflow:auto}
+ .calendar-panel{min-height:420px}
+ .calendar-toolbar{display:flex;align-items:flex-end;gap:10px;padding:0 22px 18px;border-bottom:1px solid var(--line)}
+ .calendar-toolbar label{width:180px}
+ .calendar-date-strip{display:flex;gap:8px;overflow-x:auto;padding:18px 22px;border-bottom:1px solid var(--line)}
+ .calendar-date{display:grid;min-width:92px;gap:4px;padding:10px;text-align:left;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:8px;cursor:pointer}
+ .calendar-date strong{color:var(--ink);font-size:11px}.calendar-date span{font-size:10px}.calendar-date small{font-size:9px}.calendar-date.selected{color:var(--violet);background:var(--soft-violet);border-color:var(--violet)}
+ .calendar-list{padding:0 22px}.follow-up-card{display:flex;align-items:center;gap:16px;padding:17px 0;border-bottom:1px solid var(--line)}
+ .follow-up-time{display:grid;min-width:72px;gap:4px}.follow-up-time strong{font-size:12px}.follow-up-time span,.follow-up-content span,.follow-up-content p{color:var(--muted);font-size:10px}
+ .follow-up-content{display:grid;flex:1;gap:4px}.follow-up-content>strong{font-size:12px}.follow-up-content p{margin:0}.follow-up-actions{display:flex;gap:4px}

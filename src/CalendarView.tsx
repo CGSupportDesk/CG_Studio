@@ -1,0 +1,43 @@
+'use client'
+
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { CalendarDays, Check, RefreshCw, X } from 'lucide-react'
+
+type FollowUp = { id: string; scheduledAt: string; note: string | null; lead: { reference: string; businessName: string; classification: 'HOT' | 'COLD'; stage: string; ownerName: string | null; division: { name: string } } }
+
+export default function CalendarView({ notify }: { notify: (message: string) => void }) {
+  const [followUps, setFollowUps] = useState<FollowUp[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [selectedDate, setSelectedDate] = useState(() => new Date().toISOString().slice(0, 10))
+  const [busyId, setBusyId] = useState('')
+
+  const load = useCallback(async () => {
+    setLoading(true); setError('')
+    const response = await fetch('/api/follow-ups')
+    const payload = await response.json().catch(() => ({}))
+    if (!response.ok) setError(payload.error ?? 'Unable to load follow-ups')
+    else setFollowUps(payload.followUps ?? [])
+    setLoading(false)
+  }, [])
+  useEffect(() => { void Promise.resolve().then(load) }, [load])
+
+  const selected = useMemo(() => followUps.filter(followUp => followUp.scheduledAt.slice(0, 10) === selectedDate), [followUps, selectedDate])
+  const due = useMemo(() => followUps.filter(followUp => new Date(followUp.scheduledAt) <= new Date()).length, [followUps])
+  const upcomingDates = useMemo(() => [...new Set(followUps.map(followUp => followUp.scheduledAt.slice(0, 10)))].sort(), [followUps])
+
+  async function update(followUp: FollowUp, status: 'COMPLETED' | 'CANCELLED') {
+    setBusyId(followUp.id)
+    const response = await fetch(`/api/follow-ups/${followUp.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status }) })
+    const payload = await response.json().catch(() => ({})); setBusyId('')
+    if (!response.ok) { notify(payload.error ?? 'Unable to update follow-up'); return }
+    notify(status === 'COMPLETED' ? 'Follow-up completed' : 'Follow-up cancelled'); await load()
+  }
+
+  return <section className="panel calendar-panel"><div className="panel-header"><div><div className="eyebrow">Action centre</div><h2>Follow-up calendar</h2><p>{due} due now · {followUps.length} pending follow-ups in your permitted scope.</p></div><button className="button secondary" onClick={() => void load()}><RefreshCw size={16} /> Refresh</button></div>
+    {error && <div className="form-error" role="alert">{error}</div>}
+    <div className="calendar-toolbar"><label>Choose date<input type="date" value={selectedDate} onChange={event => setSelectedDate(event.target.value)} /></label><button className="button secondary" onClick={() => setSelectedDate(new Date().toISOString().slice(0, 10))}><CalendarDays size={16} /> Today</button></div>
+    <div className="calendar-date-strip">{upcomingDates.slice(0, 14).map(date => <button key={date} className={date === selectedDate ? 'calendar-date selected' : 'calendar-date'} onClick={() => setSelectedDate(date)}><strong>{new Date(`${date}T12:00:00`).toLocaleDateString('en-IN', { weekday: 'short' })}</strong><span>{new Date(`${date}T12:00:00`).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}</span><small>{followUps.filter(followUp => followUp.scheduledAt.slice(0, 10) === date).length} tasks</small></button>)}{upcomingDates.length === 0 && <div className="empty">No pending follow-ups scheduled.</div>}</div>
+    <div className="calendar-list">{loading ? <div className="empty">Loading follow-ups…</div> : selected.length === 0 ? <div className="empty">No follow-ups for {new Date(`${selectedDate}T12:00:00`).toLocaleDateString('en-IN')}.</div> : selected.map(followUp => <article className="follow-up-card" key={followUp.id}><div className="follow-up-time"><strong>{new Date(followUp.scheduledAt).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}</strong><span>{new Date(followUp.scheduledAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}</span></div><div className="follow-up-content"><strong>{followUp.lead.businessName}</strong><span>{followUp.lead.reference} · {followUp.lead.division.name} · {followUp.lead.ownerName || 'Unassigned'}</span><p>{followUp.note || 'No note added'}</p></div><div className="follow-up-actions"><button className="icon-btn" onClick={() => void update(followUp, 'COMPLETED')} disabled={busyId === followUp.id} aria-label="Complete follow-up" title="Complete"><Check size={16} /></button><button className="icon-btn" onClick={() => void update(followUp, 'CANCELLED')} disabled={busyId === followUp.id} aria-label="Cancel follow-up" title="Cancel"><X size={16} /></button></div></article>)}</div>
+  </section>
+}
