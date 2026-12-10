@@ -60,6 +60,7 @@ describe('LeadAxis analytics and sessions', () => {
     expect(token).toHaveLength(43)
     expect(await hashSessionToken(token)).toHaveLength(64)
     expect(sessionExpiry(new Date('2026-01-01T00:00:00Z')).toISOString()).toBe('2026-01-31T00:00:00.000Z')
+    expect(sessionExpiry(new Date('2026-01-01T00:00:00Z'), false).toISOString()).toBe('2026-01-01T08:00:00.000Z')
   })
 })
 
