@@ -1,21 +1,30 @@
 {
-  "name": "cg-website",
+  "name": "leadaxis",
   "private": true,
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "node scripts/generate-sitemap.mjs && tsc -b && vite build",
+    "dev": "next dev",
+    "typecheck": "tsc --noEmit",
+    "build": "next build",
     "lint": "eslint .",
     "test": "vitest run",
-    "verify": "npm run test && npm run build && npm run lint",
-    "preview": "vite preview"
+    "verify": "npm run test && npm run typecheck && npm run build && npm run lint",
+    "preview": "next start",
+    "admin:create": "tsx scripts/admin-create.ts",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate deploy",
+    "db:seed": "tsx prisma/seed.ts"
   },
   "dependencies": {
+    "@prisma/client": "^6.19.0",
+    "argon2": "^0.44.0",
     "framer-motion": "^12.39.0",
     "lucide-react": "^1.16.0",
+    "next": "^15.5.29",
     "react": "^19.2.6",
-    "react-dom": "^19.2.6"
+    "react-dom": "^19.2.6",
+    "zod": "^4.1.12"
   },
   "devDependencies": {
     "@babel/types": "^8.1.6",
@@ -28,6 +37,8 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.2",
     "globals": "^17.6.0",
+    "prisma": "^6.19.0",
+    "tsx": "^4.19.3",
     "typescript": "~6.0.2",
     "typescript-eslint": "^8.59.2",
     "vite": "^8.0.12",

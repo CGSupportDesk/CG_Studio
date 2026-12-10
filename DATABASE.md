@@ -21,4 +21,4 @@ npx prisma migrate dev
 npx prisma migrate deploy
 ```
 
-No migration has been applied from this workspace yet because the Prisma package and database credentials are not currently available in the local environment.
+The initial migration is committed at `prisma/migrations/0001_init/migration.sql`. It has been schema-validated locally, but it has not been applied to Neon from this workspace because no database credentials were supplied. Run `npm run db:migrate` only against the intended isolated Neon environment.

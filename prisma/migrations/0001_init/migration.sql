@@ -1,0 +1,56 @@
+-- LeadAxis initial PostgreSQL schema. Apply through Prisma migrations only.
+CREATE TYPE "Role" AS ENUM ('ADMIN', 'SALES_EXECUTIVE');
+CREATE TYPE "AccountStatus" AS ENUM ('ACTIVE', 'INACTIVE');
+CREATE TYPE "LeadClassification" AS ENUM ('HOT', 'COLD');
+CREATE TYPE "PipelineStage" AS ENUM ('NEW_LEAD', 'CONTACTED', 'FOLLOW_UP', 'INTERESTED', 'PROPOSAL_SENT', 'NEGOTIATION', 'CONVERTED', 'LOST');
+CREATE TYPE "ActivityType" AS ENUM ('COMMENT', 'CALL', 'WHATSAPP', 'INSTAGRAM', 'EMAIL', 'STAGE_CHANGE', 'FOLLOW_UP_SCHEDULED', 'FOLLOW_UP_COMPLETED', 'ASSIGNMENT_CHANGED');
+CREATE TYPE "FollowUpStatus" AS ENUM ('PENDING', 'COMPLETED', 'CANCELLED');
+
+CREATE TABLE "Division" ("id" TEXT NOT NULL, "name" TEXT NOT NULL, "description" TEXT, "active" BOOLEAN NOT NULL DEFAULT true, "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, "updatedAt" TIMESTAMP(3) NOT NULL, CONSTRAINT "Division_pkey" PRIMARY KEY ("id"));
+CREATE TABLE "User" ("id" TEXT NOT NULL, "employeeId" TEXT NOT NULL, "name" TEXT NOT NULL, "username" TEXT NOT NULL, "usernameNormalized" TEXT NOT NULL, "email" TEXT, "phone" TEXT, "passwordHash" TEXT NOT NULL, "role" "Role" NOT NULL DEFAULT 'SALES_EXECUTIVE', "status" "AccountStatus" NOT NULL DEFAULT 'ACTIVE', "forcePasswordChange" BOOLEAN NOT NULL DEFAULT true, "lastLoginAt" TIMESTAMP(3), "divisionId" TEXT NOT NULL, "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, "updatedAt" TIMESTAMP(3) NOT NULL, CONSTRAINT "User_pkey" PRIMARY KEY ("id"));
+CREATE TABLE "Session" ("id" TEXT NOT NULL, "tokenHash" TEXT NOT NULL, "userId" TEXT NOT NULL, "expiresAt" TIMESTAMP(3) NOT NULL, "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, "revokedAt" TIMESTAMP(3), CONSTRAINT "Session_pkey" PRIMARY KEY ("id"));
+CREATE TABLE "LoginAttempt" ("id" TEXT NOT NULL, "usernameKey" TEXT NOT NULL, "ipAddress" TEXT, "attemptedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, "wasSuccessful" BOOLEAN NOT NULL DEFAULT false, CONSTRAINT "LoginAttempt_pkey" PRIMARY KEY ("id"));
+CREATE TABLE "Lead" ("id" TEXT NOT NULL, "reference" TEXT NOT NULL, "businessName" TEXT NOT NULL, "leadLink" TEXT, "phone" TEXT, "email" TEXT, "ownerName" TEXT, "classification" "LeadClassification" NOT NULL DEFAULT 'COLD', "stage" "PipelineStage" NOT NULL DEFAULT 'NEW_LEAD', "contactChannels" TEXT[], "source" TEXT, "serviceInterest" TEXT, "priority" TEXT, "estimatedValue" DECIMAL(12,2), "quotedValue" DECIMAL(12,2), "convertedValue" DECIMAL(12,2), "convertedAt" TIMESTAMP(3), "lostReason" TEXT, "alternativePhone" TEXT, "website" TEXT, "instagramProfile" TEXT, "address" TEXT, "tags" TEXT[], "archivedAt" TIMESTAMP(3), "nextFollowUpAt" TIMESTAMP(3), "version" INTEGER NOT NULL DEFAULT 1, "lastContactedAt" TIMESTAMP(3), "divisionId" TEXT NOT NULL, "ownerId" TEXT NOT NULL, "createdById" TEXT NOT NULL, "updatedById" TEXT NOT NULL, "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, "updatedAt" TIMESTAMP(3) NOT NULL, CONSTRAINT "Lead_pkey" PRIMARY KEY ("id"));
+CREATE TABLE "Activity" ("id" TEXT NOT NULL, "type" "ActivityType" NOT NULL, "body" TEXT NOT NULL, "metadata" JSONB, "leadId" TEXT NOT NULL, "userId" TEXT NOT NULL, "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, CONSTRAINT "Activity_pkey" PRIMARY KEY ("id"));
+CREATE TABLE "FollowUp" ("id" TEXT NOT NULL, "scheduledAt" TIMESTAMP(3) NOT NULL, "completedAt" TIMESTAMP(3), "status" "FollowUpStatus" NOT NULL DEFAULT 'PENDING', "note" TEXT, "leadId" TEXT NOT NULL, "userId" TEXT NOT NULL, "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, "updatedAt" TIMESTAMP(3) NOT NULL, CONSTRAINT "FollowUp_pkey" PRIMARY KEY ("id"));
+CREATE TABLE "SalesTarget" ("id" TEXT NOT NULL, "month" TIMESTAMP(3) NOT NULL, "leadTarget" INTEGER, "conversionTarget" INTEGER, "revenueTarget" DECIMAL(12,2), "userId" TEXT, "divisionId" TEXT NOT NULL, "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, "updatedAt" TIMESTAMP(3) NOT NULL, CONSTRAINT "SalesTarget_pkey" PRIMARY KEY ("id"));
+CREATE TABLE "Notification" ("id" TEXT NOT NULL, "title" TEXT NOT NULL, "body" TEXT NOT NULL, "readAt" TIMESTAMP(3), "dedupeKey" TEXT NOT NULL, "userId" TEXT NOT NULL, "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, CONSTRAINT "Notification_pkey" PRIMARY KEY ("id"));
+CREATE TABLE "AuditLog" ("id" TEXT NOT NULL, "action" TEXT NOT NULL, "entityType" TEXT NOT NULL, "entityId" TEXT NOT NULL, "before" JSONB, "after" JSONB, "ipAddress" TEXT, "userAgent" TEXT, "userId" TEXT NOT NULL, "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, CONSTRAINT "AuditLog_pkey" PRIMARY KEY ("id"));
+
+CREATE UNIQUE INDEX "Division_name_key" ON "Division"("name");
+CREATE UNIQUE INDEX "User_employeeId_key" ON "User"("employeeId");
+CREATE UNIQUE INDEX "User_username_key" ON "User"("username");
+CREATE UNIQUE INDEX "User_usernameNormalized_key" ON "User"("usernameNormalized");
+CREATE INDEX "User_divisionId_status_idx" ON "User"("divisionId", "status");
+CREATE INDEX "User_role_status_idx" ON "User"("role", "status");
+CREATE UNIQUE INDEX "Session_tokenHash_key" ON "Session"("tokenHash");
+CREATE INDEX "Session_userId_expiresAt_idx" ON "Session"("userId", "expiresAt");
+CREATE INDEX "LoginAttempt_usernameKey_attemptedAt_idx" ON "LoginAttempt"("usernameKey", "attemptedAt");
+CREATE INDEX "LoginAttempt_ipAddress_attemptedAt_idx" ON "LoginAttempt"("ipAddress", "attemptedAt");
+CREATE UNIQUE INDEX "Lead_reference_key" ON "Lead"("reference");
+CREATE INDEX "Lead_divisionId_ownerId_archivedAt_idx" ON "Lead"("divisionId", "ownerId", "archivedAt");
+CREATE INDEX "Lead_stage_classification_idx" ON "Lead"("stage", "classification");
+CREATE INDEX "Lead_nextFollowUpAt_idx" ON "Lead"("nextFollowUpAt");
+CREATE INDEX "Activity_leadId_createdAt_idx" ON "Activity"("leadId", "createdAt");
+CREATE INDEX "FollowUp_userId_status_scheduledAt_idx" ON "FollowUp"("userId", "status", "scheduledAt");
+CREATE INDEX "FollowUp_status_scheduledAt_idx" ON "FollowUp"("status", "scheduledAt");
+CREATE UNIQUE INDEX "SalesTarget_month_userId_divisionId_key" ON "SalesTarget"("month", "userId", "divisionId");
+CREATE UNIQUE INDEX "Notification_dedupeKey_key" ON "Notification"("dedupeKey");
+CREATE INDEX "Notification_userId_readAt_createdAt_idx" ON "Notification"("userId", "readAt", "createdAt");
+CREATE INDEX "AuditLog_entityType_entityId_createdAt_idx" ON "AuditLog"("entityType", "entityId", "createdAt");
+CREATE INDEX "AuditLog_userId_createdAt_idx" ON "AuditLog"("userId", "createdAt");
+
+ALTER TABLE "User" ADD CONSTRAINT "User_divisionId_fkey" FOREIGN KEY ("divisionId") REFERENCES "Division"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "Session" ADD CONSTRAINT "Session_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "Lead" ADD CONSTRAINT "Lead_divisionId_fkey" FOREIGN KEY ("divisionId") REFERENCES "Division"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "Lead" ADD CONSTRAINT "Lead_ownerId_fkey" FOREIGN KEY ("ownerId") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "Lead" ADD CONSTRAINT "Lead_createdById_fkey" FOREIGN KEY ("createdById") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "Lead" ADD CONSTRAINT "Lead_updatedById_fkey" FOREIGN KEY ("updatedById") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "Activity" ADD CONSTRAINT "Activity_leadId_fkey" FOREIGN KEY ("leadId") REFERENCES "Lead"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "Activity" ADD CONSTRAINT "Activity_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "FollowUp" ADD CONSTRAINT "FollowUp_leadId_fkey" FOREIGN KEY ("leadId") REFERENCES "Lead"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "FollowUp" ADD CONSTRAINT "FollowUp_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "SalesTarget" ADD CONSTRAINT "SalesTarget_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE "SalesTarget" ADD CONSTRAINT "SalesTarget_divisionId_fkey" FOREIGN KEY ("divisionId") REFERENCES "Division"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "Notification" ADD CONSTRAINT "Notification_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "AuditLog" ADD CONSTRAINT "AuditLog_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;

@@ -2,3 +2,37 @@
 @media(max-width:1100px){.sidebar{width:76px;align-items:center}.brand-name,.workspace-switch div:nth-child(2),.workspace-switch>svg,.side-label,.side-link span,.side-link small,.upgrade-card,.profile div:nth-child(2),.profile>svg{display:none}.brand{padding:0}.workspace-switch{margin:29px 0 33px;padding:7px}.side-link{justify-content:center;padding:0}.main-content{margin-left:76px}.topbar{padding:0 25px}.page-wrap{padding:35px 25px}.content-grid{grid-template-columns:1fr}.right-column{grid-template-columns:1fr 1fr}.sidebar-bottom .side-link{display:flex}.profile{justify-content:center}.metric-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:700px){.topbar{height:62px;padding:0 16px}.mobile-menu{display:inline-grid}.breadcrumbs{display:none}.top-search{width:35px;border:0;padding:0;background:transparent}.top-search input,.top-search kbd{display:none}.page-wrap{padding:27px 16px 40px}.page-heading{align-items:flex-start;display:grid}.heading-actions{width:100%}.heading-actions .button:first-child{display:none}.heading-actions .button.primary{flex:1}.metric-grid{gap:9px}.metric-card{min-height:130px;padding:15px}.metric-value{font-size:20px}.metric-change{display:block;line-height:1.6}.metric-change small{display:block}.toolbar{flex-wrap:wrap;padding:0 16px 15px}.filter-search{max-width:none;flex-basis:100%}.toolbar select{flex:1}.filter-button{flex:1;justify-content:center}.panel-header{padding:18px 16px 15px}.text-button{font-size:10px}.table-footer{padding:14px 16px}.right-column{grid-template-columns:1fr}.modal{padding:20px}.form-grid{grid-template-columns:1fr}.wide{grid-column:auto}}
 .form-error{margin-top:14px;padding:10px 12px;color:#b32d40;font-size:11px;background:#fff0f2;border:1px solid #ffd4da;border-radius:7px}
+.auth-loading {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.login-shell {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: #f8fafc;
+}
+
+.login-card {
+  width: min(100%, 420px);
+  padding: 40px;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  box-shadow: 0 20px 60px rgb(15 23 42 / 10%);
+}
+
+.login-brand { margin-bottom: 48px; }
+.login-card h1 { margin: 8px 0; font-size: 30px; letter-spacing: -.04em; }
+.login-card p { color: #64748b; margin: 0 0 28px; }
+.login-card label { display: grid; gap: 8px; margin-top: 18px; color: #334155; font-size: 13px; font-weight: 600; }
+.login-card input { width: 100%; border: 1px solid #cbd5e1; border-radius: 9px; padding: 11px 12px; font: inherit; color: #0f172a; background: #fff; }
+.password-field { position: relative; }
+.password-field input { padding-right: 58px; }
+.password-field button { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); border: 0; background: transparent; color: #2563eb; cursor: pointer; font-size: 12px; font-weight: 700; }
+.login-submit { width: 100%; justify-content: center; margin-top: 24px; }

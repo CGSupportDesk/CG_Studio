@@ -1,0 +1,20 @@
+import { NextResponse, type NextRequest } from 'next/server'
+import { readServerEnv } from '../../../../src/lib/env'
+import { prisma } from '../../../../src/server/prisma'
+
+export const runtime = 'nodejs'
+
+export async function GET(request: NextRequest) {
+  const { cronSecret } = readServerEnv(process.env)
+  if (request.headers.get('authorization') !== `Bearer ${cronSecret}`) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const now = new Date()
+  const endOfDay = new Date(now); endOfDay.setHours(23, 59, 59, 999)
+  const due = await prisma.followUp.findMany({ where: { status: 'PENDING', scheduledAt: { lte: endOfDay } }, select: { id: true, leadId: true, userId: true, scheduledAt: true, lead: { select: { businessName: true, reference: true } } } })
+  let created = 0
+  for (const followUp of due) {
+    const dedupeKey = `follow-up:${followUp.id}:${followUp.scheduledAt.toISOString().slice(0, 10)}`
+    const result = await prisma.notification.createMany({ data: [{ userId: followUp.userId, dedupeKey, title: 'Follow-up due', body: `${followUp.lead.reference} · ${followUp.lead.businessName} needs attention.` }], skipDuplicates: true })
+    created += result.count
+  }
+  return NextResponse.json({ scanned: due.length, created })
+}

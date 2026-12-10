@@ -1,7 +1,7 @@
 {
-  "framework": "vite",
+  "framework": "nextjs",
   "buildCommand": "npm run verify",
-  "outputDirectory": "dist",
+  "crons": [{ "path": "/api/cron/follow-ups", "schedule": "0 * * * *" }],
   "headers": [
     {
       "source": "/(.*)",

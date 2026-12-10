@@ -1,0 +1,19 @@
+import { NextResponse, type NextRequest } from 'next/server'
+import { getCurrentUser } from '../../../../src/server/auth'
+import { leadVisibilityWhere } from '../../../../src/server/authorization'
+import { prisma } from '../../../../src/server/prisma'
+
+export async function GET(request: NextRequest) {
+  const user = await getCurrentUser(request)
+  if (!user) return NextResponse.json({ error: 'Authentication required' }, { status: 401 })
+  const where = { ...leadVisibilityWhere(user), archivedAt: null }
+  const now = new Date(); const tomorrow = new Date(now); tomorrow.setDate(now.getDate() + 1); tomorrow.setHours(0, 0, 0, 0)
+  const [active, hot, converted, pipeline, followUpsDue] = await Promise.all([
+    prisma.lead.count({ where }),
+    prisma.lead.count({ where: { ...where, classification: 'HOT' } }),
+    prisma.lead.count({ where: { ...where, stage: 'CONVERTED' } }),
+    prisma.lead.aggregate({ where, _sum: { estimatedValue: true } }),
+    prisma.followUp.count({ where: { userId: user.role === 'ADMIN' ? undefined : user.id, status: 'PENDING', scheduledAt: { gte: now, lt: tomorrow } } }),
+  ])
+  return NextResponse.json({ active, hot, cold: active - hot, converted, conversionRate: active ? Math.round(converted / active * 1000) / 10 : 0, pipelineValue: pipeline._sum.estimatedValue?.toString() ?? '0', followUpsDue }, { headers: { 'Cache-Control': 'private, no-store' } })
+}

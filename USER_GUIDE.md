@@ -12,13 +12,13 @@ The overview shows the current working lead set, pipeline value, conversion rate
 4. Choose the division and owner.
 5. Save the lead.
 
-The form validates the business name, contact path, and email format before saving. The current local UI keeps the working set in browser memory; production persistence will use the authenticated server and PostgreSQL.
+The form validates the business name, contact path, and email format before saving. In an authenticated deployment, lead reads and writes must go through the server API and PostgreSQL ownership scope.
 
 ## Import and export
 
 - **Export leads** downloads the current working set as CSV.
-- **Import leads** accepts a CSV with the required headers documented in `API.md` and validates the file before replacing the current working set.
+- CSV import/export remains an operational slice under implementation; do not treat browser-only import state as a database import.
 
 ## Daily focus
 
-Use the task checklist to mark today’s follow-up work complete. The production calendar will connect these tasks to persisted follow-up records and reminder notifications.
+Follow-up scheduling and completion are persisted through `/api/leads/:id/follow-ups` and `/api/follow-ups/:id`; the Cron endpoint creates deduplicated notifications for due work.

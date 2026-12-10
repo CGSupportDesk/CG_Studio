@@ -1,0 +1,64 @@
+import { NextResponse, type NextRequest } from 'next/server'
+import { PipelineStage, LeadClassification, Prisma } from '@prisma/client'
+import { z } from 'zod'
+import { getCurrentUser } from '../../../../src/server/auth'
+import { prisma } from '../../../../src/server/prisma'
+import { assertLeadAccess } from '../../../../src/lib/authz'
+import { changeLeadStage } from '../../../../src/lib/lead-workflow'
+
+const updateSchema = z.object({
+  businessName: z.string().trim().min(1).max(240).optional(),
+  ownerName: z.string().trim().max(160).nullable().optional(),
+  phone: z.string().trim().max(40).nullable().optional(),
+  email: z.string().trim().email().nullable().optional(),
+  leadLink: z.string().trim().url().nullable().optional(),
+  classification: z.enum(['HOT', 'COLD']).optional(),
+  stage: z.enum(['NEW_LEAD', 'CONTACTED', 'FOLLOW_UP', 'INTERESTED', 'PROPOSAL_SENT', 'NEGOTIATION', 'CONVERTED', 'LOST']).optional(),
+  convertedValue: z.number().nonnegative().optional(),
+  lostReason: z.string().trim().max(1000).optional(),
+  nextFollowUpAt: z.string().datetime().nullable().optional(),
+  expectedVersion: z.number().int().positive(),
+})
+
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const user = await getCurrentUser(request)
+  if (!user) return NextResponse.json({ error: 'Authentication required' }, { status: 401 })
+  const { id } = await params
+  const lead = await prisma.lead.findUnique({ where: { id }, include: { division: true, owner: true, activities: { include: { user: { select: { name: true } } }, orderBy: { createdAt: 'desc' } }, followUps: { orderBy: { scheduledAt: 'asc' } } } })
+  if (!lead) return NextResponse.json({ error: 'Lead not found' }, { status: 404 })
+  try { assertLeadAccess(user, lead); return NextResponse.json({ lead }, { headers: { 'Cache-Control': 'private, no-store' } }) } catch { return NextResponse.json({ error: 'Lead not found' }, { status: 404 }) }
+}
+
+export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const user = await getCurrentUser(request)
+  if (!user) return NextResponse.json({ error: 'Authentication required' }, { status: 401 })
+  const { id } = await params
+  try {
+    const input = updateSchema.parse(await request.json())
+    const existing = await prisma.lead.findUnique({ where: { id } })
+    if (!existing) return NextResponse.json({ error: 'Lead not found' }, { status: 404 })
+    assertLeadAccess(user, existing)
+    const workflow = input.stage ? changeLeadStage(user, { ...existing, convertedValue: existing.convertedValue ? Number(existing.convertedValue) : null }, { stage: input.stage, convertedValue: input.convertedValue, lostReason: input.lostReason, expectedVersion: input.expectedVersion }) : null
+    const data: Prisma.LeadUpdateInput = { version: input.expectedVersion + 1, updatedBy: { connect: { id: user.id } } }
+    if (input.businessName !== undefined) data.businessName = input.businessName
+    if (input.ownerName !== undefined) data.ownerName = input.ownerName
+    if (input.phone !== undefined) data.phone = input.phone
+    if (input.email !== undefined) data.email = input.email
+    if (input.leadLink !== undefined) data.leadLink = input.leadLink
+    if (input.classification !== undefined) data.classification = input.classification as LeadClassification
+    if (input.nextFollowUpAt !== undefined) data.nextFollowUpAt = input.nextFollowUpAt ? new Date(input.nextFollowUpAt) : null
+    if (workflow) { data.stage = workflow.stage as PipelineStage; data.convertedAt = workflow.convertedAt; data.convertedValue = workflow.convertedValue; data.lostReason = workflow.lostReason }
+    const updated = await prisma.$transaction(async tx => {
+      const result = await tx.lead.updateMany({ where: { id, version: input.expectedVersion }, data })
+      if (result.count !== 1) throw new Error('This lead changed while you were editing it')
+      const lead = await tx.lead.findUniqueOrThrow({ where: { id } })
+      await tx.auditLog.create({ data: { action: input.stage ? 'LEAD_STAGE_CHANGED' : 'LEAD_UPDATED', entityType: 'Lead', entityId: id, after: { stage: lead.stage, version: lead.version }, userId: user.id } })
+      return lead
+    })
+    return NextResponse.json({ lead: updated })
+  } catch (error) {
+    if (error instanceof z.ZodError) return NextResponse.json({ error: 'Invalid lead data', fields: error.flatten().fieldErrors }, { status: 422 })
+    const status = error instanceof Error && error.message.includes('access') ? 403 : 409
+    return NextResponse.json({ error: error instanceof Error ? error.message : 'Unable to update lead' }, { status })
+  }
+}

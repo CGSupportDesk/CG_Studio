@@ -1,19 +1,19 @@
 # LeadAxis
 
-LeadAxis is an internal sales and lead-management workspace for Studio and EdTech teams.
+LeadAxis is an internal sales and lead-management workspace for the Studio and EdTech divisions.
 
 ## Current implementation
 
-The repository currently contains the responsive LeadAxis dashboard UI built with React, TypeScript, Vite, and Lucide React. The current browser experience includes:
+The repository is a Next.js App Router application with a responsive dashboard and server-side route handlers. Implemented slices include:
 
-- Overview metrics and lead distribution
-- Searchable, division-filtered lead table
-- Daily focus checklist
-- Add-lead workflow with in-session list updates
-- Collapsible navigation and responsive mobile layout
-- Light and dark modes
+- LeadAxis branding, responsive dashboard, light/dark mode, search, filters, and empty states.
+- Argon2id login verification, HTTP-only database-backed sessions, persistent login-attempt throttling, forced password changes, administrator resets, and logout.
+- Prisma PostgreSQL schema plus the initial migration for divisions, users, leads, activities, follow-ups, targets, notifications, audit logs, and login attempts.
+- Server-side lead ownership/division authorization, optimistic version checks, transactional activity/audit writes, and follow-up scheduling/completion.
+- Administrator employee creation, account status controls, and last-active-administrator protection.
+- Authorized Vercel Cron follow-up notification processing with deduplication.
 
-The PostgreSQL/Prisma data model is defined in `prisma/schema.prisma`. The current UI still uses browser-session state until the Next.js server runtime, authentication, and database services are added.
+Remaining product slices are tracked in [`DEVELOPMENT_STATUS.md`](DEVELOPMENT_STATUS.md). Neon, Blob, and production environment credentials are intentionally not fabricated in source control.
 
 ## Local development
 
@@ -22,17 +22,29 @@ npm install
 npm run dev
 ```
 
+For a configured isolated Neon database:
+
+```bash
+npx prisma generate
+npm run db:migrate
+npm run db:seed
+npm run admin:create
+```
+
+`npm run db:seed` creates only the Studio and EdTech master data by default. Set `SEED_DEMO_DATA=1` only for fictional development data.
+
 ## Verification
 
 ```bash
+npm run test
+npm run typecheck
 npm run build
 npm run lint
+# or: npm run verify
 ```
 
-## Product architecture target
+## Deployment
 
-The target production architecture is Next.js App Router on Vercel, Neon PostgreSQL through Prisma, Argon2id password hashing, database-backed sessions, server-side authorization, private Vercel Blob attachments, and Vercel Cron reminder processing.
+The intended runtime is Next.js on Vercel with Neon PostgreSQL through Prisma, Argon2id password hashing, server-side authorization, private Vercel Blob attachments, and Vercel Cron reminders. Configure `DATABASE_URL`, `DIRECT_URL`, `SESSION_SECRET`, and `CRON_SECRET` as server-only Vercel variables. See [`DEPLOYMENT.md`](DEPLOYMENT.md), [`API.md`](API.md), and [`.env.example`](.env.example).
 
-Do not treat the current Vite build as production-ready CRM infrastructure. See [`DEVELOPMENT_STATUS.md`](DEVELOPMENT_STATUS.md) for the verified state and remaining implementation work.
-
-See [`AGENTS.md`](AGENTS.md) for coding and authorization rules, [`DEPLOYMENT.md`](DEPLOYMENT.md) for the Vercel/Neon contract, and [`.env.example`](.env.example) for required server-only variables.
+Do not call the app production-ready until the Neon migration, integration tests, required infrastructure variables, and remaining V1 workflows have been executed successfully.

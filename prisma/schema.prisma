@@ -107,6 +107,17 @@ model Session {
   @@index([userId, expiresAt])
 }
 
+model LoginAttempt {
+  id             String   @id @default(cuid())
+  usernameKey    String
+  ipAddress      String?
+  attemptedAt    DateTime @default(now())
+  wasSuccessful  Boolean  @default(false)
+
+  @@index([usernameKey, attemptedAt])
+  @@index([ipAddress, attemptedAt])
+}
+
 model Lead {
   id                 String            @id @default(cuid())
   reference           String            @unique
