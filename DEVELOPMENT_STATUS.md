@@ -29,6 +29,7 @@
 - CSV serialization and strict header/row parsing are implemented and covered for admin export/import workflows; the dashboard now exposes an Export leads action for the current filtered working set.
 - The dashboard now exposes an Import leads file picker that validates and replaces the current working set from a CSV file.
 - User and administrator operating guidance is documented in `USER_GUIDE.md` and `ADMIN_GUIDE.md`.
+- Node.js 22 is pinned in `.nvmrc`; `npm run verify` is the combined local verification gate.
 
 ## In progress
 

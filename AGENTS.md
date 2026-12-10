@@ -33,4 +33,6 @@ npm run build
 npm run lint
 ```
 
+The equivalent single command is `npm run verify`. Use Node.js 22 as pinned in `.nvmrc`.
+
 Do not claim Neon, Vercel, Blob storage, cron jobs, migrations, or production readiness without executing the relevant verification against that environment.
