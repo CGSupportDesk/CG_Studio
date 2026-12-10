@@ -5,6 +5,7 @@
 - Passwords must be hashed with Argon2id and never logged or returned.
 - Sessions must be random, stored as hashes, revocable, time-limited, and sent in HTTP-only secure cookies.
 - Password resets revoke existing sessions and set `forcePasswordChange`.
+- Account creation and reset flows must apply the shared password policy in `src/lib/password-policy.ts` before hashing.
 - Login failures must use generic responses and persistent rate limiting.
 
 ## Authorization

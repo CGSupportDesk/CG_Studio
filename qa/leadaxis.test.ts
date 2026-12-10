@@ -5,6 +5,7 @@ import { validateLeadInput } from '../src/lib/lead-validation'
 import { changeLeadStage } from '../src/lib/lead-workflow'
 import { createSessionToken, hashSessionToken, sessionExpiry } from '../src/lib/session'
 import { parseLeadsFromCsv, serializeLeadsToCsv } from '../src/lib/csv'
+import { validatePassword } from '../src/lib/password-policy'
 
 const admin = { id: 'admin', role: 'ADMIN' as const, divisionId: 'studio', status: 'ACTIVE' as const }
 const studioOwner = { id: 'owner-1', role: 'SALES_EXECUTIVE' as const, divisionId: 'studio', status: 'ACTIVE' as const }
@@ -67,5 +68,14 @@ describe('LeadAxis export', () => {
     expect(csv.split('\r\n')).toHaveLength(3)
     expect(parseLeadsFromCsv(csv)[0].business).toBe('Acme, "North"')
     expect(() => parseLeadsFromCsv('id,business')).toThrow('headers')
+  })
+})
+
+describe('LeadAxis password policy', () => {
+  it('requires a strong password and rejects username reuse', () => {
+    expect(validatePassword('short', 'amal').valid).toBe(false)
+    expect(validatePassword('lowercaseonly12', 'amal').valid).toBe(false)
+    expect(validatePassword('SecurePassword12', 'amal').valid).toBe(true)
+    expect(validatePassword('AmalSecure12', 'amal').valid).toBe(false)
   })
 })
