@@ -36,3 +36,21 @@
 .password-field input { padding-right: 58px; }
 .password-field button { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); border: 0; background: transparent; color: #2563eb; cursor: pointer; font-size: 12px; font-weight: 700; }
 .login-submit { width: 100%; justify-content: center; margin-top: 24px; }
+ .lead-name-button{display:flex;width:100%;padding:0;color:inherit;text-align:left;background:transparent;border:0;cursor:pointer}
+ .lead-name-button:hover strong{color:var(--violet)}
+ .detail-summary{display:flex;align-items:center;gap:9px;padding:0 0 18px;border-bottom:1px solid var(--line)}
+ .detail-summary select{margin-left:auto}
+ .detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:18px 0;border-bottom:1px solid var(--line)}
+ .detail-grid h3,.detail-form h3,.activity-history h3{margin:0 0 8px;font-size:12px}
+ .detail-grid p{margin-top:5px;color:var(--muted);font-size:11px}
+ .detail-grid a{color:var(--violet)}
+ .detail-form{padding:18px 0;border-bottom:1px solid var(--line)}
+ .detail-form .form-grid{margin-bottom:12px}
+ .activity-history{padding-top:18px}
+ .activity-history .panel-header{padding:0 0 12px}
+ .activity-item{display:flex;gap:10px;padding:11px 0;border-top:1px solid var(--line)}
+ .activity-icon{display:grid;flex:0 0 auto;place-items:center;width:26px;height:26px;color:var(--violet);background:var(--soft-violet);border-radius:7px}
+ .activity-item strong{font-size:10px;text-transform:capitalize}
+ .activity-item p{margin:4px 0;color:var(--ink);font-size:11px}
+ .activity-item small{color:var(--muted);font-size:9px}
+ .lead-detail-modal{width:min(720px,100%);max-height:calc(100vh - 40px);overflow:auto}
