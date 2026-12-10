@@ -3,7 +3,7 @@
 import { FormEvent, useEffect, useState } from 'react'
 import type { CurrentUser } from './server/auth'
 
-export default function AuthGate({ children }: { children: React.ReactNode }) {
+export default function AuthGate({ children }: { children: (user: CurrentUser) => React.ReactNode }) {
   const [user, setUser] = useState<CurrentUser | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -15,7 +15,7 @@ export default function AuthGate({ children }: { children: React.ReactNode }) {
 
   useEffect(() => { fetch('/api/auth/me').then(response => response.ok ? response.json() : null).then(payload => setUser(payload?.user ?? null)).catch(() => setUser(null)).finally(() => setLoading(false)) }, [])
   if (loading) return <div className="auth-loading">Loading LeadAxis…</div>
-  if (user && !user.forcePasswordChange) return <>{children}</>
+  if (user && !user.forcePasswordChange) return <>{children(user)}</>
 
   async function submit(event: FormEvent) {
     event.preventDefault(); setError('')
