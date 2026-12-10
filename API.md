@@ -28,6 +28,8 @@ The production API will be implemented as server-side route handlers. Every auth
 - `GET /api/audit-logs` — administrator-only audit access.
 - `GET/PATCH /api/notifications` — read or mark the current user's notifications.
 - `GET/POST /api/targets` — read permitted targets or manage targets as an administrator.
+- `GET /api/reports/performance` — return date-bounded employee performance for an administrator or the current sales executive.
+- `GET /api/divisions` — return permitted divisions and active users for assignment forms.
 - `GET /api/cron/follow-ups` — verify `CRON_SECRET`, process a bounded reminder batch, and deduplicate notifications.
 - `PATCH /api/follow-ups/:id` — complete or cancel a permitted follow-up.
 - `POST /api/users/:id/password` — administrator-only password reset with session revocation.
