@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "next dev",
     "typecheck": "tsc --noEmit",
-    "build": "next build",
+    "build": "prisma generate && next build",
     "lint": "eslint .",
     "test": "vitest run",
     "verify": "npm run test && npm run typecheck && npm run build && npm run lint",
