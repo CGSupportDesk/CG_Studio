@@ -8,6 +8,7 @@ import { parseLeadsFromCsv, parseLeadsFromSpreadsheet, serializeLeadsToCsv } fro
 import * as XLSX from 'xlsx'
 import { validatePassword } from '../src/lib/password-policy'
 import { readServerEnv } from '../src/lib/env'
+import { followUpNotificationDedupeKey, isAuthorizedCronRequest } from '../src/lib/cron'
 import { middleware } from '../middleware'
 import { NextRequest } from 'next/server'
 
@@ -101,6 +102,15 @@ describe('LeadAxis server environment', () => {
     expect(() => readServerEnv({})).toThrow('DATABASE_URL')
     expect(() => readServerEnv({ DATABASE_URL: 'postgres://db', SESSION_SECRET: 'session', CRON_SECRET: 'cron', VITE_SESSION_SECRET: 'leak' })).toThrow('VITE_')
     expect(readServerEnv({ DATABASE_URL: 'postgres://db', SESSION_SECRET: 'session', CRON_SECRET: 'cron' })).toEqual({ databaseUrl: 'postgres://db', sessionSecret: 'session', cronSecret: 'cron' })
+  })
+})
+
+describe('LeadAxis scheduled reminders', () => {
+  it('requires the exact bearer secret and generates stable daily dedupe keys', () => {
+    expect(isAuthorizedCronRequest('Bearer cron-secret', 'cron-secret')).toBe(true)
+    expect(isAuthorizedCronRequest('Bearer wrong', 'cron-secret')).toBe(false)
+    expect(isAuthorizedCronRequest(null, 'cron-secret')).toBe(false)
+    expect(followUpNotificationDedupeKey('follow-1', new Date('2026-12-11T18:30:00Z'))).toBe('follow-up:follow-1:2026-12-11')
   })
 })
 

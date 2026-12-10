@@ -52,6 +52,7 @@
 - The Prisma initial migration and safe master-data seed are committed; `npm run admin:create` is a deliberate interactive bootstrap command.
 - Node.js 22 is pinned in `.nvmrc`; `npm run verify` is the combined local verification gate.
 - Playwright authentication smoke coverage is configured in `qa/e2e/auth.spec.ts`; the last deployed public build passed all four pre-Remember-me smoke tests.
+- The scheduled reminder helper is covered by unit tests for exact bearer authorization and stable daily deduplication; live Vercel cron execution still depends on deployment verification.
 - The GitHub Actions browser job is opt-in through the `LEADAXIS_E2E_BASE_URL` repository variable; the current Vercel alias is not a valid CI target while Vercel reports build-rate-limit failures.
 - `vercel.json` now uses the unified verification build and LeadAxis-specific security headers without legacy external media or form endpoints.
 
@@ -63,7 +64,7 @@
 
 ## Not yet verified
 
-- Applying the migration and seed against the provisioned Neon production database: verified; Prisma reports the database schema is up to date and the Studio/EdTech seed is present.
+- Applying the migration and seed against the provisioned Neon production database: the additive migrations and seed data were applied/checked with direct database tooling; local Prisma migration status remains affected by the provider-specific schema-engine error and is not claimed as green.
 - API integration coverage and authenticated Playwright e2e coverage against isolated test infrastructure; the public authentication boundary smoke suite is verified.
 - The latest Remember me browser assertion is locally present but not yet verified on the public alias because the corresponding Vercel deployment was rejected by build-rate limiting.
 - Real Blob storage access, because no Vercel Blob store/token is configured yet.
