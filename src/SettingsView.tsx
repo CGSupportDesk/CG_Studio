@@ -1,9 +1,13 @@
 'use client'
 
-import { FormEvent, useState } from 'react'
-import { LockKeyhole, ShieldCheck } from 'lucide-react'
+import { FormEvent, useEffect, useState } from 'react'
+import { LockKeyhole, Save, ShieldCheck, SlidersHorizontal } from 'lucide-react'
 import type { CurrentUser } from './server/auth'
 import MessageTemplatesView from './MessageTemplatesView'
+
+type WorkspaceSettings = { organisationName: string; timezone: string; currency: 'INR' | 'USD' | 'EUR' | 'GBP'; dateFormat: 'DD/MM/YYYY' | 'MM/DD/YYYY' | 'YYYY-MM-DD'; workingDays: string[]; reminderIntervals: number[]; browserNotifications: boolean; emailNotifications: boolean }
+const defaultSettings: WorkspaceSettings = { organisationName: 'LeadAxis', timezone: 'Asia/Kolkata', currency: 'INR', dateFormat: 'DD/MM/YYYY', workingDays: ['MON', 'TUE', 'WED', 'THU', 'FRI'], reminderIntervals: [0, 1, 3, 7], browserNotifications: true, emailNotifications: false }
+const days = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN']
 
 export default function SettingsView({ user, notify }: { user: CurrentUser; notify: (message: string) => void }) {
   const [currentPassword, setCurrentPassword] = useState('')
@@ -12,6 +16,11 @@ export default function SettingsView({ user, notify }: { user: CurrentUser; noti
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
   const [showTemplates, setShowTemplates] = useState(false)
+  const [settings, setSettings] = useState<WorkspaceSettings>(defaultSettings)
+  const [settingsError, setSettingsError] = useState('')
+  const [settingsSaving, setSettingsSaving] = useState(false)
+
+  useEffect(() => { void Promise.resolve().then(async () => { const response = await fetch('/api/settings'); const payload = await response.json().catch(() => ({})); if (response.ok) setSettings({ ...defaultSettings, ...payload.settings }) }) }, [])
 
   async function changePassword(event: FormEvent) {
     event.preventDefault(); setError('')
@@ -23,9 +32,17 @@ export default function SettingsView({ user, notify }: { user: CurrentUser; noti
     setCurrentPassword(''); setNewPassword(''); setConfirmPassword(''); notify('Password changed and active sessions rotated')
   }
 
+  async function saveSettings(event: FormEvent) {
+    event.preventDefault(); setSettingsError(''); setSettingsSaving(true)
+    const response = await fetch('/api/settings', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(settings) })
+    const payload = await response.json().catch(() => ({})); setSettingsSaving(false)
+    if (!response.ok) { setSettingsError(payload.error ?? 'Unable to save settings'); return }
+    notify('Workspace settings saved'); setSettings({ ...defaultSettings, ...payload.settings })
+  }
+
   return <section className="panel settings-panel"><div className="panel-header"><div><div className="eyebrow">Workspace preferences</div><h2>Settings</h2><p>Manage your secure LeadAxis account and review the active workspace configuration.</p></div></div>
     <div className="settings-grid"><section className="settings-card"><div className="settings-card-head"><div className="settings-icon"><LockKeyhole size={18} /></div><div><h3>Change password</h3><p>Use a strong password of at least 12 characters. Existing sessions are revoked after a successful change.</p></div></div><form className="settings-form" onSubmit={changePassword}><label>Current password<input type="password" autoComplete="current-password" value={currentPassword} onChange={event => setCurrentPassword(event.target.value)} required /></label><label>New password<input type="password" autoComplete="new-password" minLength={12} value={newPassword} onChange={event => setNewPassword(event.target.value)} required /></label><label>Confirm new password<input type="password" autoComplete="new-password" minLength={12} value={confirmPassword} onChange={event => setConfirmPassword(event.target.value)} required /></label>{error && <div className="form-error" role="alert">{error}</div>}<button className="button primary" disabled={saving}>{saving ? 'Saving…' : 'Change password'}</button></form></section>
-      <section className="settings-card"><div className="settings-card-head"><div className="settings-icon"><ShieldCheck size={18} /></div><div><h3>Account and workspace</h3><p>These values are controlled by your authenticated account and server-side permissions.</p></div></div><dl className="settings-facts"><div><dt>Account</dt><dd>{user.name} · {user.username}</dd></div><div><dt>Role</dt><dd>{user.role === 'ADMIN' ? 'Administrator' : 'Sales executive'}</dd></div><div><dt>Division</dt><dd>{user.division.name}</dd></div><div><dt>Application</dt><dd>LeadAxis</dd></div><div><dt>Data region</dt><dd>Neon PostgreSQL · private API access</dd></div></dl>{user.role === 'ADMIN' && <button className="button secondary settings-template-button" onClick={() => setShowTemplates(!showTemplates)}>{showTemplates ? 'Hide message templates' : 'Manage message templates'}</button>}</section></div>
+      <section className="settings-card"><div className="settings-card-head"><div className="settings-icon"><ShieldCheck size={18} /></div><div><h3>Account and workspace</h3><p>These values are controlled by your authenticated account and server-side permissions.</p></div></div><dl className="settings-facts"><div><dt>Account</dt><dd>{user.name} · {user.username}</dd></div><div><dt>Role</dt><dd>{user.role === 'ADMIN' ? 'Administrator' : 'Sales executive'}</dd></div><div><dt>Division</dt><dd>{user.division.name}</dd></div><div><dt>Application</dt><dd>LeadAxis</dd></div><div><dt>Data region</dt><dd>Neon PostgreSQL · private API access</dd></div></dl>{user.role === 'ADMIN' && <button className="button secondary settings-template-button" onClick={() => setShowTemplates(!showTemplates)}>{showTemplates ? 'Hide message templates' : 'Manage message templates'}</button>}</section>{user.role === 'ADMIN' && <section className="settings-card settings-config-card"><div className="settings-card-head"><div className="settings-icon"><SlidersHorizontal size={18} /></div><div><h3>Workspace configuration</h3><p>These preferences are stored server-side and apply across the authenticated workspace.</p></div></div><form className="settings-form" onSubmit={saveSettings}><label>Organisation name<input value={settings.organisationName} onChange={event => setSettings({ ...settings, organisationName: event.target.value })} /></label><label>Timezone<input value={settings.timezone} onChange={event => setSettings({ ...settings, timezone: event.target.value })} /></label><label>Currency<select value={settings.currency} onChange={event => setSettings({ ...settings, currency: event.target.value as WorkspaceSettings['currency'] })}><option>INR</option><option>USD</option><option>EUR</option><option>GBP</option></select></label><label>Date format<select value={settings.dateFormat} onChange={event => setSettings({ ...settings, dateFormat: event.target.value as WorkspaceSettings['dateFormat'] })}><option>DD/MM/YYYY</option><option>MM/DD/YYYY</option><option>YYYY-MM-DD</option></select></label><fieldset className="settings-days"><legend>Working days</legend><div>{days.map(day => <label key={day}><input type="checkbox" checked={settings.workingDays.includes(day)} onChange={() => setSettings({ ...settings, workingDays: settings.workingDays.includes(day) ? settings.workingDays.filter(item => item !== day) : [...settings.workingDays, day] })} />{day}</label>)}</div></fieldset><label>Reminder intervals<input value={settings.reminderIntervals.join(', ')} onChange={event => setSettings({ ...settings, reminderIntervals: event.target.value.split(',').map(value => Number(value.trim())).filter(value => Number.isFinite(value) && value >= 0) })} placeholder="0, 1, 3, 7" /></label><label className="settings-check"><input type="checkbox" checked={settings.browserNotifications} onChange={event => setSettings({ ...settings, browserNotifications: event.target.checked })} />Browser notifications</label><label className="settings-check"><input type="checkbox" checked={settings.emailNotifications} onChange={event => setSettings({ ...settings, emailNotifications: event.target.checked })} />Email notifications</label>{settingsError && <div className="form-error" role="alert">{settingsError}</div>}<button className="button primary" disabled={settingsSaving}><Save size={16} />{settingsSaving ? 'Saving…' : 'Save workspace settings'}</button></form></section>}</div>
     {showTemplates && user.role === 'ADMIN' && <div className="settings-templates"><MessageTemplatesView notify={notify} /></div>}
   </section>
 }

@@ -91,6 +91,7 @@ model User {
   targets               SalesTarget[]
   savedFilters          SavedFilter[]
   createdTemplates       MessageTemplate[] @relation("TemplateCreator")
+  updatedSettings        AppSetting[] @relation("SettingUpdater")
   auditLogs             AuditLog[]
   createdAt             DateTime      @default(now())
   updatedAt             DateTime      @updatedAt
@@ -257,6 +258,14 @@ model MessageTemplate {
 
   @@unique([name, divisionId])
   @@index([divisionId, active, channel])
+}
+
+model AppSetting {
+  key         String   @id
+  value       Json
+  updatedById String?
+  updatedBy   User?    @relation("SettingUpdater", fields: [updatedById], references: [id], onDelete: SetNull)
+  updatedAt   DateTime @updatedAt
 }
 
 model AuditLog {
