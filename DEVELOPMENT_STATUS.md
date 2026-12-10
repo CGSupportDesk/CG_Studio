@@ -42,6 +42,7 @@
 - Persistent Kanban pipeline board is implemented with drag-and-drop and stage validation through the transactional lead API.
 - User-scoped saved lead filters are persisted in PostgreSQL and exposed through a protected API with create, apply, and delete controls.
 - Strict Excel (`.xlsx`/`.xls`) lead import is implemented alongside CSV with the same template validation, row limits, authorization, and transactional persistence.
+- Administrator-managed, division-scoped message templates are persisted in PostgreSQL with protected CRUD APIs, audit events, and a functional settings screen.
 - Follow-up calendar/action-center, performance reports with CSV export, notifications, audit-log UI, and role-aware navigation are implemented.
 - Settings is now a functional account/security screen with password rotation and active-session revocation.
 - The Prisma initial migration and safe master-data seed are committed; `npm run admin:create` is a deliberate interactive bootstrap command.
@@ -51,7 +52,7 @@
 
 ## In progress
 
-- Complete the remaining dashboard workflows: message templates, richer calendar/report interactions, administrator configuration/master-data settings, and employee edit/division transfer controls.
+- Complete the remaining dashboard workflows: richer calendar/report interactions, administrator configuration/master-data settings, and employee edit/division transfer controls.
 - Add API integration tests against an isolated Neon test database and authenticated e2e coverage for each role and major CRM flow.
 - Complete production data-import workflows beyond the current strict CSV/Excel path, including import history, preview/rollback handling, and larger-file processing.
 
