@@ -10,6 +10,7 @@ lerna-debug.log*
 node_modules
 dist
 .next
+.playwright-cli
 *.tsbuildinfo
 dist-ssr
 *.local
