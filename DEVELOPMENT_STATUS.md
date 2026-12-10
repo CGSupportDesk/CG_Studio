@@ -49,7 +49,8 @@
 - Settings is now a functional account/security screen with password rotation and active-session revocation.
 - The Prisma initial migration and safe master-data seed are committed; `npm run admin:create` is a deliberate interactive bootstrap command.
 - Node.js 22 is pinned in `.nvmrc`; `npm run verify` is the combined local verification gate.
-- Playwright authentication smoke coverage is configured in `qa/e2e/auth.spec.ts`; the public deployment passed all four smoke tests.
+- Playwright authentication smoke coverage is configured in `qa/e2e/auth.spec.ts`; the last deployed public build passed all four pre-Remember-me smoke tests.
+- The GitHub Actions browser job is opt-in through the `LEADAXIS_E2E_BASE_URL` repository variable; the current Vercel alias is not a valid CI target while Vercel reports build-rate-limit failures.
 - `vercel.json` now uses the unified verification build and LeadAxis-specific security headers without legacy external media or form endpoints.
 
 ## In progress
@@ -62,6 +63,7 @@
 
 - Applying the migration and seed against the provisioned Neon production database: verified; Prisma reports the database schema is up to date and the Studio/EdTech seed is present.
 - API integration coverage and authenticated Playwright e2e coverage against isolated test infrastructure; the public authentication boundary smoke suite is verified.
+- The latest Remember me browser assertion is locally present but not yet verified on the public alias because the corresponding Vercel deployment was rejected by build-rate limiting.
 - Real Blob storage access, because no Vercel Blob store/token is configured yet.
 - Dashboard UI wiring for message-template and administrator configuration workflows.
 - Vercel production environment configuration: Neon connection, `DIRECT_URL`, `SESSION_SECRET`, and `CRON_SECRET` are configured; end-to-end cron execution remains unverified.

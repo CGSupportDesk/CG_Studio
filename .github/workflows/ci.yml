@@ -13,8 +13,6 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    env:
-      E2E_BASE_URL: https://leadaxis369.vercel.app
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -44,7 +42,11 @@ jobs:
         run: npm run build
 
       - name: Install Playwright browser
+        if: ${{ vars.LEADAXIS_E2E_BASE_URL != '' }}
         run: npm run test:e2e:install
 
       - name: Run public authentication smoke tests
+        if: ${{ vars.LEADAXIS_E2E_BASE_URL != '' }}
+        env:
+          E2E_BASE_URL: ${{ vars.LEADAXIS_E2E_BASE_URL }}
         run: npm run test:e2e
