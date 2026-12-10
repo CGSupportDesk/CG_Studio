@@ -4,7 +4,8 @@ import { summarizeLeads } from '../src/lib/analytics'
 import { validateLeadInput } from '../src/lib/lead-validation'
 import { changeLeadStage } from '../src/lib/lead-workflow'
 import { createSessionToken, hashSessionToken, sessionExpiry } from '../src/lib/session'
-import { parseLeadsFromCsv, serializeLeadsToCsv } from '../src/lib/csv'
+import { parseLeadsFromCsv, parseLeadsFromSpreadsheet, serializeLeadsToCsv } from '../src/lib/csv'
+import * as XLSX from 'xlsx'
 import { validatePassword } from '../src/lib/password-policy'
 import { readServerEnv } from '../src/lib/env'
 
@@ -69,6 +70,17 @@ describe('LeadAxis export', () => {
     expect(csv.split('\r\n')).toHaveLength(3)
     expect(parseLeadsFromCsv(csv)[0].business).toBe('Acme, "North"')
     expect(() => parseLeadsFromCsv('id,business')).toThrow('headers')
+  })
+
+  it('parses the strict Excel import template', () => {
+    const workbook = XLSX.utils.book_new()
+    const sheet = XLSX.utils.aoa_to_sheet([['id', 'business', 'owner', 'division', 'classification', 'stage', 'value', 'followUp'], ['LD-2', 'North Studio', 'Amal', 'Studio', 'Hot', 'New Lead', '50000', '2026-12-20']])
+    XLSX.utils.book_append_sheet(workbook, sheet, 'Leads')
+    const parsed = parseLeadsFromSpreadsheet(XLSX.write(workbook, { type: 'array', bookType: 'xlsx' }))
+    expect(parsed).toEqual([{ id: 'LD-2', business: 'North Studio', owner: 'Amal', division: 'Studio', classification: 'Hot', stage: 'New Lead', value: '50000', followUp: '2026-12-20' }])
+    const badWorkbook = XLSX.utils.book_new()
+    XLSX.utils.book_append_sheet(badWorkbook, XLSX.utils.aoa_to_sheet([['wrong', 'headers']]), 'Leads')
+    expect(() => parseLeadsFromSpreadsheet(XLSX.write(badWorkbook, { type: 'array', bookType: 'xlsx' }))).toThrow('headers')
   })
 })
 

@@ -27,6 +27,19 @@ export function parseLeadsFromCsv(csv: string): ExportLead[] {
   })
 }
 
+export function parseLeadsFromSpreadsheet(buffer: ArrayBuffer): ExportLead[] {
+  const workbook = XLSX.read(buffer, { type: 'array', cellDates: false })
+  const firstSheet = workbook.Sheets[workbook.SheetNames[0]]
+  if (!firstSheet) return []
+  const rows = XLSX.utils.sheet_to_json<string[]>(firstSheet, { header: 1, defval: '' })
+  if (rows.length === 0) return []
+  if (rows[0].join(',') !== columns.join(',')) throw new Error(`Excel headers must be: ${columns.join(',')}`)
+  return rows.slice(1).filter(row => row.some(Boolean)).map(row => {
+    if (row.length !== columns.length) throw new Error('Excel row has an unexpected number of columns')
+    return Object.fromEntries(columns.map((column, index) => [column, String(row[index] ?? '')])) as ExportLead
+  })
+}
+
 function escapeCsv(value: string): string {
   const normalized = String(value).replace(/\r?\n/g, ' ')
   return /[",]/.test(normalized) ? `"${normalized.replace(/"/g, '""')}"` : normalized
@@ -52,3 +65,5 @@ function parseRows(csv: string): string[][] {
   if (value || row.length) { row.push(value); rows.push(row) }
   return rows
 }
+import * as XLSX from 'xlsx'
+

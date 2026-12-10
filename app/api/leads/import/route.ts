@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { getCurrentUser } from '../../../../src/server/auth'
 import { prisma } from '../../../../src/server/prisma'
-import { parseLeadsFromCsv } from '../../../../src/lib/csv'
+import { parseLeadsFromCsv, parseLeadsFromSpreadsheet } from '../../../../src/lib/csv'
 import { validateLeadInput } from '../../../../src/lib/lead-validation'
 
 export async function POST(request: NextRequest) {
@@ -10,10 +10,11 @@ export async function POST(request: NextRequest) {
   if (user.role !== 'ADMIN') return NextResponse.json({ error: 'Administrator permission required' }, { status: 403 })
   const form = await request.formData()
   const file = form.get('file')
-  if (!(file instanceof File)) return NextResponse.json({ error: 'CSV file is required' }, { status: 422 })
-  if (file.size > 5 * 1024 * 1024) return NextResponse.json({ error: 'CSV file must be 5 MB or smaller' }, { status: 422 })
+  if (!(file instanceof File)) return NextResponse.json({ error: 'CSV or Excel file is required' }, { status: 422 })
+  if (file.size > 10 * 1024 * 1024) return NextResponse.json({ error: 'Import files must be 10 MB or smaller' }, { status: 422 })
   try {
-    const rows = parseLeadsFromCsv(await file.text())
+    const excel = /\.(xlsx|xls)$/i.test(file.name) || file.type.includes('spreadsheet') || file.type.includes('excel')
+    const rows = excel ? parseLeadsFromSpreadsheet(await file.arrayBuffer()) : parseLeadsFromCsv(await file.text())
     if (rows.length > 1000) return NextResponse.json({ error: 'Import is limited to 1,000 rows per request' }, { status: 422 })
     const divisions = await prisma.division.findMany({ where: { active: true }, include: { users: true } })
     const created = await prisma.$transaction(async tx => {
@@ -32,6 +33,6 @@ export async function POST(request: NextRequest) {
     })
     return NextResponse.json({ created })
   } catch (error) {
-    return NextResponse.json({ error: error instanceof Error ? error.message : 'Unable to import CSV' }, { status: 422 })
+    return NextResponse.json({ error: error instanceof Error ? error.message : 'Unable to import leads' }, { status: 422 })
   }
 }
