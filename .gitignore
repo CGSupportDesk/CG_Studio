@@ -22,6 +22,9 @@ qa/
 release/
 qa/*
 !qa/leadaxis.test.ts
+!qa/e2e/
+!qa/e2e/**
+test-results/
 
 # Editor directories and files
 .vscode/*
