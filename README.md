@@ -45,6 +45,6 @@ npm run lint
 
 ## Deployment
 
-The intended runtime is Next.js on Vercel with Neon PostgreSQL through Prisma, Argon2id password hashing, server-side authorization, private Vercel Blob attachments, and Vercel Cron reminders. Configure `DATABASE_URL`, `DIRECT_URL`, `SESSION_SECRET`, and `CRON_SECRET` as server-only Vercel variables. See [`DEPLOYMENT.md`](DEPLOYMENT.md), [`API.md`](API.md), and [`.env.example`](.env.example).
+The intended runtime is Next.js on Vercel with Neon PostgreSQL through Prisma, Argon2id password hashing, server-side authorization, private Vercel Blob attachments, and Vercel Cron reminders. Configure `DATABASE_URL`, `DIRECT_URL`, `SESSION_SECRET`, `CRON_SECRET`, and `BLOB_READ_WRITE_TOKEN` as server-only Vercel variables. See [`DEPLOYMENT.md`](DEPLOYMENT.md), [`API.md`](API.md), and [`.env.example`](.env.example).
 
 Do not call the app production-ready until the Neon migration, integration tests, required infrastructure variables, and remaining V1 workflows have been executed successfully.

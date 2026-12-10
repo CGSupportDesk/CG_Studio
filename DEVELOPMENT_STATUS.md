@@ -34,6 +34,7 @@
 - Argon2id login, forced password changes, administrator resets, session revocation, persistent login-attempt records, and last-active-admin protection are implemented.
 - Lead list/create/detail/update routes enforce server-side owner and division scope and write transactional audit/activity records.
 - Follow-up schedule/complete routes and an authorized, deduplicated `/api/cron/follow-ups` reminder job are implemented.
+- Audit log, notification, sales target, and private Vercel Blob attachment route handlers are implemented with authorization and no-store responses.
 - The Prisma initial migration and safe master-data seed are committed; `npm run admin:create` is a deliberate interactive bootstrap command.
 - Node.js 22 is pinned in `.nvmrc`; `npm run verify` is the combined local verification gate.
 - `vercel.json` now uses the unified verification build and LeadAxis-specific security headers without legacy external media or form endpoints.
@@ -42,14 +43,15 @@
 
 - Finish moving all dashboard mutations, import/export, pipeline views, reports, targets, and notifications from the prototype shell to server APIs.
 - Connect the committed Prisma migration to an isolated Neon database and run API integration/e2e tests against it.
-- Implement private Vercel Blob attachments, report exports, full admin settings, and production data import workflows.
+- Implement report exports, full admin settings, saved filters, Kanban/calendar UI, and production data import workflows.
 
 ## Not yet verified
 
 - Applying the migration and seed against a real Neon database.
 - API integration and Playwright e2e coverage against configured infrastructure.
 - Dashboard UI wiring for all server-backed mutations and admin/reporting screens.
-- Private attachments, complete import/export/report modules, audit-log UI, and settings UI.
+- Applying the attachment migration and exercising private Blob access with a configured store.
+- Complete import/export/report modules, audit-log UI, and settings UI.
 - Vercel production environment configuration and end-to-end cron verification.
 
 ## Honest deployment status

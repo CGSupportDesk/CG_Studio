@@ -25,7 +25,11 @@ The production API will be implemented as server-side route handlers. Every auth
 - `GET /api/dashboard/summary` — return aggregate metrics scoped to the caller.
 - `GET /api/users` and `POST /api/users` — administrator-only employee management.
 - `GET /api/audit-logs` — administrator-only audit access.
+- `GET/PATCH /api/notifications` — read or mark the current user's notifications.
+- `GET/POST /api/targets` — read permitted targets or manage targets as an administrator.
 - `GET /api/cron/follow-ups` — verify `CRON_SECRET`, process a bounded reminder batch, and deduplicate notifications.
 - `PATCH /api/follow-ups/:id` — complete or cancel a permitted follow-up.
 - `POST /api/users/:id/password` — administrator-only password reset with session revocation.
 - `PATCH /api/users/:id/status` — administrator-only account activation/deactivation with last-admin protection.
+- `GET/POST /api/leads/:id/attachments` — list or upload private, size/type-validated Vercel Blob attachments.
+- `GET/DELETE /api/attachments/:id` — stream or remove an attachment only after lead authorization.

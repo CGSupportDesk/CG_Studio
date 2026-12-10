@@ -7,7 +7,7 @@ This document records the intended Vercel/Neon deployment steps. The repository 
 1. Create a Neon PostgreSQL database and keep production, preview, and development databases isolated.
 2. Configure `DATABASE_URL` for the pooled runtime connection and `DIRECT_URL` for Prisma migrations.
 3. Configure `SESSION_SECRET` and `CRON_SECRET` as Vercel server-only environment variables.
-4. Create a private Vercel Blob store and configure `VERCEL_BLOB_READ_WRITE_TOKEN` when attachment handlers are enabled.
+4. Create a private Vercel Blob store and configure `BLOB_READ_WRITE_TOKEN` (or the compatibility name `VERCEL_BLOB_READ_WRITE_TOKEN`) when attachment handlers are enabled.
 5. Connect the Git repository to Vercel and use the repository's supported Node.js version.
 
 ## Database initialization
