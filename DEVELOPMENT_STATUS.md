@@ -36,26 +36,27 @@
 - Follow-up schedule/complete routes and an authorized, deduplicated `/api/cron/follow-ups` reminder job are implemented.
 - Audit log, notification, sales target, and private Vercel Blob attachment route handlers are implemented with authorization and no-store responses.
 - Administrator user-management UI is implemented against the secured user/division APIs, including account creation, division/role assignment, password reset, activation and deactivation actions.
+- Lead detail, activity history, contact logging, stage/classification updates, follow-up scheduling, and private attachment controls are implemented.
+- Follow-up calendar/action-center, performance reports with CSV export, notifications, audit-log UI, and role-aware navigation are implemented.
 - The Prisma initial migration and safe master-data seed are committed; `npm run admin:create` is a deliberate interactive bootstrap command.
 - Node.js 22 is pinned in `.nvmrc`; `npm run verify` is the combined local verification gate.
+- Playwright authentication smoke coverage is configured in `qa/e2e/auth.spec.ts`; the public deployment passed all four smoke tests.
 - `vercel.json` now uses the unified verification build and LeadAxis-specific security headers without legacy external media or form endpoints.
 
 ## In progress
 
-- Finish moving all dashboard mutations, import/export, pipeline views, reports, targets, and notifications from the prototype shell to server APIs.
-- Complete the remaining dashboard workflows: pipeline views, reports, targets, notifications, settings, and full lead detail/calendar UI.
-- Add API integration/e2e tests against the provisioned Neon environments.
-- Implement report exports, full admin settings, saved filters, Kanban/calendar UI, and production data import workflows.
+- Complete the remaining dashboard workflows: real Kanban/drag-and-drop pipeline, settings, saved filters, message templates, and richer calendar/report interactions.
+- Add API integration tests against an isolated Neon test database and authenticated e2e coverage for each role and major CRM flow.
+- Complete production data-import workflows beyond the current strict CSV path, including Excel support and larger-file handling.
 
 ## Not yet verified
 
 - Applying the migration and seed against the provisioned Neon production database: verified; Prisma reports the database schema is up to date and the Studio/EdTech seed is present.
-- API integration and Playwright e2e coverage against configured infrastructure.
-- Dashboard UI wiring for all server-backed mutations and admin/reporting screens; user management is now wired, while pipeline/reports/settings remain.
-- Applying the attachment migration and exercising private Blob access with a configured store.
-- Complete import/export/report modules, audit-log UI, and settings UI.
+- API integration coverage and authenticated Playwright e2e coverage against isolated test infrastructure; the public authentication boundary smoke suite is verified.
+- Real Blob storage access, because no Vercel Blob store/token is configured yet.
+- Dashboard UI wiring for the remaining settings, saved-filter, template, and Kanban workflows.
 - Vercel production environment configuration: Neon connection, `DIRECT_URL`, `SESSION_SECRET`, and `CRON_SECRET` are configured; end-to-end cron execution remains unverified.
 
 ## Honest deployment status
 
-The GitHub/Vercel code path is synchronized, Neon migrations are applied, and the Next production build is green, but the application must not be described as production-ready until the unchecked Blob, integration-test, cron, and remaining UI workflow items above are implemented and verified.
+The GitHub/Vercel code path is synchronized, Neon migrations are applied, and the Next production build plus public authentication smoke tests are green, but the application must not be described as production-ready until the unchecked Blob, integration-test, cron, and remaining UI workflow items above are implemented and verified.

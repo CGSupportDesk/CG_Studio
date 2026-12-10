@@ -9,6 +9,8 @@
     "build": "prisma generate && next build",
     "lint": "eslint .",
     "test": "vitest run",
+    "test:e2e": "playwright test",
+    "test:e2e:install": "playwright install chromium",
     "verify": "npm run db:generate && npm run test && npm run typecheck && npm run build && npm run lint",
     "preview": "next start",
     "admin:create": "tsx scripts/admin-create.ts",
@@ -30,6 +32,7 @@
   "devDependencies": {
     "@babel/types": "^8.1.6",
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.0",
     "@types/node": "^24.12.3",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
