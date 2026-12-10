@@ -38,6 +38,7 @@
 - Administrator user-management UI is implemented against the secured user/division APIs, including account creation, division/role assignment, password reset, activation and deactivation actions.
 - Lead detail, activity history, contact logging, stage/classification updates, follow-up scheduling, and private attachment controls are implemented.
 - Administrator archive and restore controls are implemented with server-side role checks, optimistic versioning, and audit events.
+- Administrator lead transfer is implemented as a same-division, active-recipient transaction with version increments and an audit event; the UI prevents cross-division targets.
 - Persistent Kanban pipeline board is implemented with drag-and-drop and stage validation through the transactional lead API.
 - User-scoped saved lead filters are persisted in PostgreSQL and exposed through a protected API with create, apply, and delete controls.
 - Follow-up calendar/action-center, performance reports with CSV export, notifications, audit-log UI, and role-aware navigation are implemented.
@@ -49,7 +50,7 @@
 
 ## In progress
 
-- Complete the remaining dashboard workflows: message templates, richer calendar/report interactions, and administrator configuration/master-data settings.
+- Complete the remaining dashboard workflows: message templates, richer calendar/report interactions, administrator configuration/master-data settings, and employee edit/division transfer controls.
 - Add API integration tests against an isolated Neon test database and authenticated e2e coverage for each role and major CRM flow.
 - Complete production data-import workflows beyond the current strict CSV path, including Excel support and larger-file handling.
 
