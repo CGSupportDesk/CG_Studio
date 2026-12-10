@@ -1,0 +1,10 @@
+{
+  "name": "LeadAxis",
+  "short_name": "LeadAxis",
+  "description": "LeadAxis sales workspace",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F8FAFC",
+  "theme_color": "#0F172A",
+  "icons": [{ "src": "/favicon.svg", "sizes": "72x72", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

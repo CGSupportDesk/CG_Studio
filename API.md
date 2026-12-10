@@ -17,6 +17,7 @@ The production API will be implemented as server-side route handlers. Every auth
 - `PATCH /api/leads/:id` — validate `version`, update the lead transactionally, and write an activity and audit event.
 - `PATCH /api/leads/:id` — apply the pipeline workflow rules in `src/lib/lead-workflow.ts` with optimistic version checks.
 - `POST /api/leads/:id/follow-ups` — schedule a follow-up and write an activity.
+- `GET/POST /api/leads/:id/activities` — read or record a comment/contact interaction and update last-contacted state transactionally.
 - `POST /api/leads/import` — validate a CSV upload, report row errors, and import within a bounded transaction.
 - `GET /api/leads/export` — administrator-only export with the applied filters.
 
