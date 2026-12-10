@@ -1,0 +1,71 @@
+import { describe, expect, it } from 'vitest'
+import { canAccessLead, canAssignLeads, canCreateForDivision, canViewAllReports } from '../src/lib/authz'
+import { summarizeLeads } from '../src/lib/analytics'
+import { validateLeadInput } from '../src/lib/lead-validation'
+import { changeLeadStage } from '../src/lib/lead-workflow'
+import { createSessionToken, hashSessionToken, sessionExpiry } from '../src/lib/session'
+import { parseLeadsFromCsv, serializeLeadsToCsv } from '../src/lib/csv'
+
+const admin = { id: 'admin', role: 'ADMIN' as const, divisionId: 'studio', status: 'ACTIVE' as const }
+const studioOwner = { id: 'owner-1', role: 'SALES_EXECUTIVE' as const, divisionId: 'studio', status: 'ACTIVE' as const }
+const edtechOwner = { id: 'owner-2', role: 'SALES_EXECUTIVE' as const, divisionId: 'edtech', status: 'ACTIVE' as const }
+const inactiveOwner = { ...studioOwner, status: 'INACTIVE' as const }
+const lead = { id: 'lead-1', divisionId: 'studio', ownerId: 'owner-1', stage: 'NEW_LEAD' as const, version: 1 }
+
+describe('LeadAxis authorization', () => {
+  it('allows admins and the owning employee, but isolates other divisions and owners', () => {
+    expect(canAccessLead(admin, lead)).toBe(true)
+    expect(canAccessLead(studioOwner, lead)).toBe(true)
+    expect(canAccessLead(edtechOwner, lead)).toBe(false)
+    expect(canAccessLead(inactiveOwner, lead)).toBe(false)
+    expect(canCreateForDivision(admin, 'edtech')).toBe(true)
+    expect(canCreateForDivision(studioOwner, 'edtech')).toBe(false)
+    expect(canAssignLeads(admin)).toBe(true)
+    expect(canAssignLeads(studioOwner)).toBe(false)
+    expect(canViewAllReports(admin)).toBe(true)
+    expect(canViewAllReports(studioOwner)).toBe(false)
+  })
+})
+
+describe('LeadAxis lead validation', () => {
+  it('requires at least one contact path and normalizes valid input', () => {
+    expect(validateLeadInput({ businessName: '  Acme  ', classification: 'COLD' }).valid).toBe(false)
+    const result = validateLeadInput({ businessName: '  Acme  ', email: 'HELLO@ACME.COM', classification: 'COLD' })
+    expect(result).toEqual({ valid: true, normalized: { businessName: 'Acme', email: 'hello@acme.com', leadLink: '', phone: '', classification: 'COLD' } })
+  })
+})
+
+describe('LeadAxis pipeline workflow', () => {
+  it('requires lost reasons and protects against stale writes', () => {
+    expect(() => changeLeadStage(studioOwner, lead, { stage: 'LOST', expectedVersion: 1 })).toThrow('reason')
+    expect(() => changeLeadStage(studioOwner, lead, { stage: 'CONTACTED', expectedVersion: 0 })).toThrow('changed')
+    const updated = changeLeadStage(studioOwner, lead, { stage: 'CONVERTED', convertedValue: 1000, expectedVersion: 1 })
+    expect(updated.stage).toBe('CONVERTED')
+    expect(updated.version).toBe(2)
+    expect(updated.convertedValue).toBe(1000)
+  })
+})
+
+describe('LeadAxis analytics and sessions', () => {
+  it('derives summary metrics from leads and hashes session tokens', async () => {
+    const summary = summarizeLeads([
+      { classification: 'Hot', stage: 'CONVERTED', value: '₹1,20,000', followUp: 'Today, 10:00 AM' },
+      { classification: 'Cold', stage: 'NEW_LEAD', value: '₹40,000', followUp: 'Tomorrow' },
+    ])
+    expect(summary).toMatchObject({ active: 2, hot: 1, converted: 1, conversionRate: 50, pipelineValue: 160000, followUpsDue: 1 })
+    const token = createSessionToken()
+    expect(token).toHaveLength(43)
+    expect(await hashSessionToken(token)).toHaveLength(64)
+    expect(sessionExpiry(new Date('2026-01-01T00:00:00Z')).toISOString()).toBe('2026-01-31T00:00:00.000Z')
+  })
+})
+
+describe('LeadAxis export', () => {
+  it('escapes commas, quotes, and line breaks in CSV output', () => {
+    const csv = serializeLeadsToCsv([{ id: 'LD-1', business: 'Acme, "North"', owner: 'Amal', division: 'Studio', classification: 'Hot', stage: 'New lead', value: '₹1,000', followUp: 'Today' }])
+    expect(csv).toContain('"Acme, ""North"""')
+    expect(csv.split('\r\n')).toHaveLength(3)
+    expect(parseLeadsFromCsv(csv)[0].business).toBe('Acme, "North"')
+    expect(() => parseLeadsFromCsv('id,business')).toThrow('headers')
+  })
+})
