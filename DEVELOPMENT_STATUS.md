@@ -35,6 +35,7 @@
 - Lead list/create/detail/update routes enforce server-side owner and division scope and write transactional audit/activity records.
 - Follow-up schedule/complete routes and an authorized, deduplicated `/api/cron/follow-ups` reminder job are implemented.
 - Audit log, notification, sales target, and private Vercel Blob attachment route handlers are implemented with authorization and no-store responses.
+- Administrator target management is now available in Reports/Team performance, with division- or employee-scoped monthly lead, conversion, and revenue targets persisted through the secured targets API.
 - Administrator user-management UI is implemented against the secured user/division APIs, including account creation, division/role assignment, password reset, activation and deactivation actions.
 - Lead detail, activity history, contact logging, stage/classification updates, follow-up scheduling, and private attachment controls are implemented.
 - Administrator archive and restore controls are implemented with server-side role checks, optimistic versioning, and audit events.
