@@ -90,7 +90,8 @@
 - Real Blob storage access, because no Vercel Blob store/token is configured yet.
 - Vercel production environment configuration: Neon connection, `DIRECT_URL`, `SESSION_SECRET`, and `CRON_SECRET` are configured; end-to-end cron execution remains unverified.
 - Public login boundary smoke was rechecked against `https://leadaxis369.vercel.app`: LeadAxis branding, password visibility, Remember me, and invalid-credential feedback rendered and interacted correctly. The alias still serves an older deployment and does not include the latest import-history UI.
+- GitHub’s Vercel status for commit `f3fe7f7` reports a completed deployment for the configured `leadaxis` project; the legacy `leadaxis369` and `leadaxis123` projects remain provider-rate-limited. Runtime behavior, production alias selection, Blob access, and live cron execution remain unverified.
 
 ## Honest deployment status
 
-The GitHub code path is synchronized, Neon migrations are applied, and the Next production build plus local verification are green. The primary Vercel alias is currently blocked by a provider-reported build-rate limit, so the latest public deployment and Remember me browser assertion remain unverified; the application must not be described as production-ready until that deployment, Blob, integration-test, and cron verification is complete.
+The GitHub code path is synchronized, Neon migrations are applied, and the Next production build plus local verification are green. A Vercel project deployment now reports completed, but the legacy public aliases remain rate-limited and runtime/production configuration verification is incomplete; the application must not be described as production-ready until the intended alias, Blob, and cron behavior are verified.
