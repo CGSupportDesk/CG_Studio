@@ -3,6 +3,7 @@ import { getCurrentUser } from '../../../../src/server/auth'
 import { prisma } from '../../../../src/server/prisma'
 import { parseLeadsFromCsv, parseLeadsFromSpreadsheet } from '../../../../src/lib/csv'
 import { validateLeadInput } from '../../../../src/lib/lead-validation'
+import { buildDuplicateLeadWhere } from '../../../../src/lib/lead-duplicates'
 
 export async function POST(request: NextRequest) {
   const user = await getCurrentUser(request)
@@ -21,11 +22,15 @@ export async function POST(request: NextRequest) {
       let count = 0
       for (const row of rows) {
         const division = divisions.find(item => item.name.toLowerCase() === row.division.trim().toLowerCase())
-        const owner = division?.users.find(item => item.name.toLowerCase() === row.owner.trim().toLowerCase() && item.status === 'ACTIVE')
+        const ownerName = (row.assignedEmployee || row.owner).trim()
+        const owner = division?.users.find(item => item.name.toLowerCase() === ownerName.toLowerCase() && item.status === 'ACTIVE')
         const classification = row.classification.toLowerCase() === 'hot' ? 'HOT' : 'COLD'
-        const validation = validateLeadInput({ businessName: row.business, phone: '', email: '', classification, followUpAt: row.followUp || undefined })
+        const validation = validateLeadInput({ businessName: row.business, leadLink: row.leadLink, phone: row.phone, email: row.email, classification, followUpAt: row.followUp || undefined })
         if (!division || !owner || !validation.valid || (!row.value && !row.followUp && !row.owner)) throw new Error(`Invalid import row for ${row.business || 'unnamed lead'}`)
-        const lead = await tx.lead.create({ data: { reference: row.id || `LD-${Date.now().toString(36).toUpperCase()}-${count}`, businessName: validation.normalized.businessName, ownerName: row.owner || owner.name, classification, stage: row.stage.toUpperCase().replaceAll(' ', '_') as 'NEW_LEAD', estimatedValue: row.value ? Number(row.value.replace(/[^0-9.-]/g, '')) : null, nextFollowUpAt: row.followUp ? new Date(row.followUp) : null, divisionId: division.id, ownerId: owner.id, createdById: user.id, updatedById: user.id } })
+        const duplicate = await tx.lead.findFirst({ where: buildDuplicateLeadWhere(division.id, validation.normalized), select: { reference: true } })
+        if (duplicate) throw new Error(`Duplicate active lead found for ${row.business}`)
+        const lead = await tx.lead.create({ data: { reference: row.id || `LD-${Date.now().toString(36).toUpperCase()}-${count}`, businessName: validation.normalized.businessName, leadLink: validation.normalized.leadLink || null, phone: validation.normalized.phone || null, email: validation.normalized.email || null, ownerName: ownerName || owner.name, classification, stage: row.stage.toUpperCase().replaceAll(' ', '_') as 'NEW_LEAD', contactChannels: row.contactChannel ? row.contactChannel.split(/[;,]/).map(channel => channel.trim().toUpperCase()).filter(Boolean) : [], source: row.source || null, estimatedValue: row.value ? Number(row.value.replace(/[^0-9.-]/g, '')) : null, nextFollowUpAt: row.followUp ? new Date(row.followUp) : null, divisionId: division.id, ownerId: owner.id, createdById: user.id, updatedById: user.id } })
+        if (row.comments) await tx.activity.create({ data: { type: 'COMMENT', body: row.comments, leadId: lead.id, userId: user.id } })
         await tx.auditLog.create({ data: { action: 'LEAD_IMPORTED', entityType: 'Lead', entityId: lead.id, after: { reference: lead.reference }, userId: user.id } })
         count += 1
       }

@@ -19,14 +19,15 @@ export async function POST(request: NextRequest) {
     const divisions = await prisma.division.findMany({ where: { active: true }, include: { users: { where: { status: 'ACTIVE' } } } })
     const preview = rows.map((row, index) => {
       const division = divisions.find(item => item.name.toLowerCase() === row.division.trim().toLowerCase())
-      const owner = division?.users.find(item => item.name.toLowerCase() === row.owner.trim().toLowerCase())
-      const validation = validateLeadInput({ businessName: row.business, phone: '', email: '', classification: row.classification.toLowerCase() === 'hot' ? 'HOT' : 'COLD', followUpAt: row.followUp || undefined })
+      const ownerName = (row.assignedEmployee || row.owner).trim()
+      const owner = division?.users.find(item => item.name.toLowerCase() === ownerName.toLowerCase())
+      const validation = validateLeadInput({ businessName: row.business, leadLink: row.leadLink, phone: row.phone, email: row.email, classification: row.classification.toLowerCase() === 'hot' ? 'HOT' : 'COLD', followUpAt: row.followUp || undefined })
       const errors: string[] = []
       if (!division) errors.push('Active division not found')
       if (!owner) errors.push('Active owner not found in division')
       if (!validation.valid) errors.push(...Object.values(validation.errors))
-      if (!row.owner) errors.push('Owner name is required')
-      return { row: index + 2, businessName: row.business, division: division?.name ?? row.division, owner: owner?.name ?? row.owner, classification: row.classification, stage: row.stage, value: row.value, followUp: row.followUp, errors, valid: errors.length === 0 }
+      if (!ownerName) errors.push('Owner name is required')
+      return { row: index + 2, businessName: row.business, division: division?.name ?? row.division, owner: owner?.name ?? ownerName, classification: row.classification, stage: row.stage, value: row.value, followUp: row.followUp, errors, valid: errors.length === 0 }
     })
     return NextResponse.json({ total: preview.length, valid: preview.filter(row => row.valid).length, invalid: preview.filter(row => !row.valid).length, preview: preview.slice(0, 100), truncated: preview.length > 100 }, { headers: { 'Cache-Control': 'private, no-store' } })
   } catch (error) {

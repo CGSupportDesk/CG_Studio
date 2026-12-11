@@ -91,7 +91,17 @@ export default function App({ user }: { user: CurrentUser }) {
   }
 
   function exportLeads() { window.location.assign('/api/leads/export') }
-  async function importLeads(file: File) { const form = new FormData(); form.set('file', file); const response = await fetch('/api/leads/import', { method: 'POST', body: form }); const payload = await response.json().catch(() => ({})); if (!response.ok) notify(payload.error ?? 'Import failed'); else { notify(`${payload.created} leads imported`); await reloadLeads() } }
+  async function importLeads(file: File) {
+    if (user.role !== 'ADMIN') { notify('Administrator permission required for imports'); return }
+    const form = new FormData(); form.set('file', file)
+    const previewResponse = await fetch('/api/leads/import/preview', { method: 'POST', body: form })
+    const preview = await previewResponse.json().catch(() => ({}))
+    if (!previewResponse.ok) { notify(preview.error ?? 'Import preview failed'); return }
+    if (preview.invalid > 0) { notify(`${preview.invalid} invalid row${preview.invalid === 1 ? '' : 's'} found; download a corrected file before importing`); return }
+    const confirmed = window.confirm(`Preview ready: ${preview.valid} valid lead${preview.valid === 1 ? '' : 's'}. Import these records?`)
+    if (!confirmed) return
+    const response = await fetch('/api/leads/import', { method: 'POST', body: form }); const payload = await response.json().catch(() => ({})); if (!response.ok) notify(payload.error ?? 'Import failed'); else { notify(`${payload.created} leads imported`); await reloadLeads() }
+  }
   async function saveCurrentFilter() { const name = window.prompt('Name this filter'); if (!name?.trim()) return; const response = await fetch('/api/saved-filters', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name.trim(), filter: { query, division, classification: classificationFilter, stage: stageFilter } }) }); const payload = await response.json().catch(() => ({})); if (!response.ok) { notify(payload.error ?? 'Unable to save filter'); return }; await reloadSavedFilters(); setSelectedFilterId(payload.filter.id); notify('Filter saved') }
   function applySavedFilter(id: string) { setSelectedFilterId(id); const saved = savedFilters.find(filter => filter.id === id); if (!saved) return; setQuery(saved.filter.query); setDivision(saved.filter.division); setClassificationFilter(saved.filter.classification); setStageFilter(saved.filter.stage) }
   async function deleteSavedFilter() { if (!selectedFilterId) return; const response = await fetch(`/api/saved-filters?id=${encodeURIComponent(selectedFilterId)}`, { method: 'DELETE' }); if (!response.ok) { notify('Unable to delete filter'); return }; setSelectedFilterId(''); await reloadSavedFilters(); notify('Filter deleted') }
