@@ -89,6 +89,7 @@ test.describe('LeadAxis division isolation', () => {
     await expect(page.getByText('Studio Demo Lead', { exact: true })).toBeVisible()
     await expect(page.getByText('EdTech Demo Lead', { exact: true })).toHaveCount(0)
     await page.getByTitle('Sign out').click()
+    await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible()
     await signIn(page, 'demo.edtech')
     await expect(page.getByText('EdTech Demo Lead', { exact: true })).toBeVisible()
     await expect(page.getByText('Studio Demo Lead', { exact: true })).toHaveCount(0)
