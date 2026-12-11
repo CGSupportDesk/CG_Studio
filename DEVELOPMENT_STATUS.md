@@ -78,7 +78,7 @@
 
 ## Not yet verified
 
-- Applying the migration and seed against the provisioned Neon production database: the additive migrations and seed data were applied/checked with direct database tooling; local Prisma migration status remains affected by the provider-specific schema-engine error and is not claimed as green.
+- Neon production migration verification is now green: `npx prisma migrate deploy` applied the pending `0005_app_settings` and `0006_joining_date` migrations, and `npx prisma migrate status` reports the database schema is up to date.
 - Authenticated API integration coverage and role-based Playwright e2e coverage remain incomplete; the isolated PostgreSQL transaction test is verified in GitHub Actions and is skipped locally because no disposable test database is configured here. The public authentication boundary smoke suite is verified.
 - The latest Remember me browser assertion is locally present but not yet verified on the public alias because the corresponding Vercel deployment was rejected by build-rate limiting.
 - Real Blob storage access, because no Vercel Blob store/token is configured yet.
