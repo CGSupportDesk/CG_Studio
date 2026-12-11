@@ -134,4 +134,9 @@ describe('LeadAxis API origin protection', () => {
     expect(response.status).toBe(403)
     await expect(response.json()).resolves.toMatchObject({ error: 'Cross-origin request blocked' })
   })
+
+  it('allows same-origin browser writes when the host is forwarded', () => {
+    const request = new NextRequest('http://127.0.0.1:3000/api/leads', { method: 'POST', headers: { origin: 'http://127.0.0.1:3000', host: '127.0.0.1:3000' } })
+    expect(middleware(request).status).toBe(200)
+  })
 })

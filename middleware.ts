@@ -7,7 +7,8 @@ export function middleware(request: NextRequest) {
     const origin = request.headers.get('origin')
     if (origin) {
       try {
-        if (new URL(origin).origin !== request.nextUrl.origin) return NextResponse.json({ error: 'Cross-origin request blocked' }, { status: 403 })
+        const expectedOrigin = `${request.headers.get('x-forwarded-proto')?.split(',')[0].trim() || request.nextUrl.protocol.replace(':', '')}://${request.headers.get('x-forwarded-host')?.split(',')[0].trim() || request.headers.get('host') || request.nextUrl.host}`
+        if (new URL(origin).origin !== expectedOrigin && new URL(origin).origin !== request.nextUrl.origin) return NextResponse.json({ error: 'Cross-origin request blocked' }, { status: 403 })
       } catch {
         return NextResponse.json({ error: 'Invalid request origin' }, { status: 403 })
       }
