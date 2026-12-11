@@ -1,6 +1,6 @@
 # LeadAxis deployment contract
 
-This document records the intended Vercel/Neon deployment steps. The repository now builds with Next.js App Router and contains server route handlers plus the initial Prisma migration. The current Vercel project and Neon resource are recorded below; runtime verification is tracked separately from the remaining Blob and cron checks.
+This document records the intended Vercel/Neon deployment steps. The repository now builds with Next.js App Router and contains server route handlers plus the initial Prisma migration. The current Vercel project, Neon resource, and private Blob store are recorded below; runtime verification is tracked separately from the remaining authenticated attachment and cron checks.
 
 ## Required services
 
@@ -30,10 +30,11 @@ Production initialization must create only the two divisions and master data. Th
 - [x] Lead creation, follow-up scheduling, reminders, and audit events work in automated/local verification.
 - [ ] Preview deployments cannot modify production data.
 - [x] Cron requests require `CRON_SECRET`.
+- [x] Private Blob store and Production/Preview Blob variables are configured.
 - [x] A rollback plan is documented separately from schema rollback.
 
 ## Current status
 
 The intended Vercel project is `leadaxis369`, connected to `CGSupportDesk/LeadAxis` with `main` as its production branch. Vercel lists a Neon resource named `leadaxis-db` attached to that project. Production environment variables include the Neon connection values, `DIRECT_URL`, `SESSION_SECRET`, and `CRON_SECRET`; the database migrations are applied and current.
 
-Vercel now reports a Ready production deployment for `leadaxis369` using `vercel.json` (`npm run verify`, Next.js framework) with aliases including `https://leadaxis369.vercel.app`. Browser verification confirmed LeadAxis branding, the login boundary, generic invalid-credential handling, password visibility controls, and `GET /api/health` returning a reachable Neon database. Private Blob access and live cron execution remain unverified because no Blob token is configured and no production cron invocation has been observed.
+Vercel now reports a Ready production deployment for `leadaxis369` using `vercel.json` (`npm run verify`, Next.js framework) with aliases including `https://leadaxis369.vercel.app`. Browser verification confirmed LeadAxis branding, the login boundary, generic invalid-credential handling, password visibility controls, and `GET /api/health` returning a reachable Neon database. The private `leadaxis-files` Blob store is configured and Vercel has injected its Blob variables for Production and Preview. An authenticated production attachment upload and live cron invocation remain unverified.

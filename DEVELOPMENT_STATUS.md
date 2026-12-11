@@ -95,13 +95,13 @@
 - Neon production migration verification is green: `npx prisma migrate deploy` applied `0005_app_settings`, `0006_joining_date`, and `0007_import_batches`; `npx prisma migrate status` reports the database schema is up to date.
 - Direct authenticated `/api/leads` isolation is now verified for Studio and EdTech employees in the local seeded Playwright suite, alongside isolated PostgreSQL authorization tests and multi-role UI smoke coverage. Broader authenticated route coverage remains incomplete; the public authentication boundary smoke suite is verified.
 - The latest production alias has been manually verified for LeadAxis branding, password visibility, and generic invalid-credential handling; the public alias is not used for authenticated CI because no safe test credentials are configured there.
-- Real Blob storage access, because no Vercel Blob store/token is configured yet.
-- Vercel production environment configuration: Neon connection, `DIRECT_URL`, `SESSION_SECRET`, and `CRON_SECRET` are configured; end-to-end cron execution remains unverified.
+- Authenticated production Blob upload/download/delete behavior remains unverified; the private `leadaxis-files` store and its Vercel Blob variables are now configured for Production and Preview, and the production app has been redeployed with those settings.
+- Vercel production environment configuration: Neon connection, `DIRECT_URL`, `SESSION_SECRET`, `CRON_SECRET`, and Blob variables are configured; end-to-end cron execution remains unverified.
 - Browser verification against `https://leadaxis369.vercel.app` now reaches the current LeadAxis CRM login shell, and `https://leadaxis369.vercel.app/api/health` reports `{ ok: true, app: "LeadAxis", database: "reachable" }`.
-- Vercel inspection reports a Ready production deployment for `leadaxis369` using the repository's `vercel.json`, with the intended CRM alias assigned. Blob access and live cron execution remain unverified.
+- Vercel inspection reports a current Ready production deployment for `leadaxis369` using the repository's `vercel.json`, with the intended CRM alias assigned. Authenticated Blob access and live cron execution remain unverified.
 - Browser verification shows `https://leadaxis.vercel.app` currently serves a separate marketing site, while `https://leadaxis369.vercel.app` serves the LeadAxis CRM login shell. The successful `leadaxis` status therefore does not establish that the CRM is deployed at the intended public URL.
 - Earlier deployment attempts were rejected by Vercel's daily quota, but a later production deployment completed successfully and is now serving the intended CRM alias.
 
 ## Honest deployment status
 
-The GitHub code path is synchronized, Neon migrations are applied, CI and the Next production build are green, and the intended Vercel CRM alias is serving a Ready deployment with a reachable Neon database. The application must not be described as fully production-ready until private Blob access and live cron behavior are configured and verified.
+The GitHub code path is synchronized, Neon migrations are applied, CI and the Next production build are green, and the intended Vercel CRM alias is serving a Ready deployment with a reachable Neon database. The private Blob store is configured and included in the latest redeploy, but the application must not be described as fully production-ready until authenticated Blob access and live cron behavior are verified.
