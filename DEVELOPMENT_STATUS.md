@@ -76,6 +76,7 @@
 - The GitHub Actions browser job is opt-in through the `LEADAXIS_E2E_BASE_URL` repository variable; the current Vercel alias is not a valid CI target while Vercel reports build-rate-limit failures.
 - `vercel.json` now uses the unified verification build and LeadAxis-specific security headers without legacy external media or form endpoints.
 - Vercel confirms the intended `leadaxis369` project is connected to `CGSupportDesk/LeadAxis` on `main`, with a Neon resource named `leadaxis-db` attached and production connection variables present.
+- GitHub Actions run 86 (`48697304327`) for commit `6c86649` completed successfully with unit tests, PostgreSQL integration tests, typecheck, lint, production build, and the full local Playwright smoke suite; the optional public smoke step was skipped because no isolated public target is configured.
 
 ## In progress
 
