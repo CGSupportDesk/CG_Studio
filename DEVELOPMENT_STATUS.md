@@ -44,6 +44,7 @@
 - Administrator archive and restore controls are implemented with server-side role checks, optimistic versioning, and audit events.
 - Administrator lead transfer is implemented as a same-division, active-recipient transaction with version increments and an audit event; the UI prevents cross-division targets.
 - Administrator employee editing is implemented with guarded name/contact/role/division updates; division changes are refused until active leads are transferred and last-admin demotion is prevented.
+- Administrator account creation now accepts optional current-month lead, conversion, and revenue targets and creates the user plus target and audit event in one transaction.
 - Persistent Kanban pipeline board is implemented with drag-and-drop and stage validation through the transactional lead API.
 - User-scoped saved lead filters are persisted in PostgreSQL and exposed through a protected API with create, apply, and delete controls.
 - Strict Excel (`.xlsx`/`.xls`) lead import is implemented alongside CSV with the same template validation, row limits, authorization, and transactional persistence.
