@@ -56,6 +56,7 @@
 - `npm run test:integration` now targets an isolated PostgreSQL test suite; GitHub Actions provisions PostgreSQL 16, applies migrations, and runs the transactional persistence test without production credentials.
 - GitHub Actions run 46 for commit `dce8d5b` completed successfully, including the isolated PostgreSQL migration and integration test, typecheck, lint, and production build; public Playwright steps were correctly skipped because no E2E base URL variable is configured.
 - Playwright authentication smoke coverage is configured in `qa/e2e/auth.spec.ts`; the last deployed public build passed all four pre-Remember-me smoke tests.
+- The opt-in authenticated Playwright smoke now covers login, lead creation, pipeline/calendar navigation, and logout when `E2E_USERNAME`/`E2E_PASSWORD` are supplied for an isolated deployment.
 - The scheduled reminder helper is covered by unit tests for exact bearer authorization and stable daily deduplication; live Vercel cron execution still depends on deployment verification.
 - The GitHub Actions browser job is opt-in through the `LEADAXIS_E2E_BASE_URL` repository variable; the current Vercel alias is not a valid CI target while Vercel reports build-rate-limit failures.
 - `vercel.json` now uses the unified verification build and LeadAxis-specific security headers without legacy external media or form endpoints.

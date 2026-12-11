@@ -34,3 +34,31 @@ test.describe('LeadAxis authentication boundary', () => {
     await expect(page.locator('.form-error[role="alert"]')).toContainText('Incorrect username or password')
   })
 })
+
+test.describe('LeadAxis authenticated CRM smoke', () => {
+  const username = process.env.E2E_USERNAME
+  const password = process.env.E2E_PASSWORD
+  test.skip(!username || !password, 'Set E2E_USERNAME and E2E_PASSWORD for an isolated authenticated deployment')
+
+  test('logs in, creates a lead, visits pipeline and calendar, then signs out', async ({ page }) => {
+    await page.goto('/')
+    await page.getByRole('textbox', { name: 'Username' }).fill(username!)
+    await page.getByRole('textbox', { name: /Password/ }).fill(password!)
+    await page.getByRole('button', { name: 'Sign in' }).click()
+    await expect(page.getByRole('heading', { name: 'Sales overview' })).toBeVisible()
+
+    await page.getByRole('button', { name: 'Leads' }).click()
+    await page.getByRole('button', { name: 'Add new lead' }).click()
+    await page.getByRole('textbox', { name: 'Business name' }).fill(`E2E Lead ${Date.now()}`)
+    await page.getByRole('textbox', { name: 'Phone number' }).fill('+919999999999')
+    await page.getByRole('button', { name: 'Save lead' }).click()
+    await expect(page.locator('.toast')).toContainText('Lead saved successfully')
+
+    await page.getByRole('button', { name: 'Pipeline' }).click()
+    await expect(page.getByRole('heading', { name: 'Pipeline board' })).toBeVisible()
+    await page.getByRole('button', { name: 'Calendar' }).click()
+    await expect(page.getByRole('heading', { name: 'Follow-up calendar' })).toBeVisible()
+    await page.getByTitle('Sign out').click()
+    await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible()
+  })
+})
