@@ -58,4 +58,34 @@ describeIntegration('LeadAxis PostgreSQL integration', () => {
       await prisma.division.deleteMany({ where: { id: { in: [studio.id, edtech.id] } } })
     }
   })
+
+  it('persists import batches and archives their leads with an audit record on rollback', async () => {
+    const suffix = randomUUID()
+    const division = await prisma.division.create({ data: { name: `Import ${suffix}`, description: 'Test-only division' } })
+    const user = await prisma.user.create({ data: { employeeId: `IMP-${suffix.slice(0, 12)}`, name: 'Import Administrator', username: `import-${suffix}`, usernameNormalized: `import-${suffix}`, passwordHash: 'test-hash', role: 'ADMIN', divisionId: division.id } })
+    try {
+      const batch = await prisma.importBatch.create({ data: { fileName: 'leads.csv', totalRows: 1, createdRows: 1, createdById: user.id } })
+      const lead = await prisma.lead.create({ data: { reference: `IMP-${suffix}`, businessName: 'Imported Lead', contactChannels: [], divisionId: division.id, ownerId: user.id, createdById: user.id, updatedById: user.id, importBatchId: batch.id } })
+      const archived = await prisma.$transaction(async tx => {
+        const result = await tx.lead.updateMany({ where: { importBatchId: batch.id, archivedAt: null }, data: { archivedAt: new Date(), updatedById: user.id, version: { increment: 1 } } })
+        await tx.importBatch.update({ where: { id: batch.id }, data: { status: 'ROLLED_BACK', rolledBackAt: new Date() } })
+        await tx.auditLog.create({ data: { action: 'IMPORT_BATCH_ROLLED_BACK', entityType: 'ImportBatch', entityId: batch.id, after: { archivedCount: result.count }, userId: user.id } })
+        return result.count
+      })
+      const persisted = await prisma.lead.findUnique({ where: { id: lead.id } })
+      const persistedBatch = await prisma.importBatch.findUnique({ where: { id: batch.id } })
+      const audit = await prisma.auditLog.findFirst({ where: { entityId: batch.id, action: 'IMPORT_BATCH_ROLLED_BACK' } })
+      expect(archived).toBe(1)
+      expect(persisted?.archivedAt).not.toBeNull()
+      expect(persisted?.version).toBe(2)
+      expect(persistedBatch?.status).toBe('ROLLED_BACK')
+      expect(audit?.after).toMatchObject({ archivedCount: 1 })
+    } finally {
+      await prisma.auditLog.deleteMany({ where: { userId: user.id } })
+      await prisma.lead.deleteMany({ where: { divisionId: division.id } })
+      await prisma.importBatch.deleteMany({ where: { createdById: user.id } })
+      await prisma.user.delete({ where: { id: user.id } })
+      await prisma.division.delete({ where: { id: division.id } })
+    }
+  })
 })
