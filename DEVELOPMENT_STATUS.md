@@ -85,7 +85,7 @@
 ## Not yet verified
 
 - Neon production migration verification is green: `npx prisma migrate deploy` applied `0005_app_settings`, `0006_joining_date`, and `0007_import_batches`; `npx prisma migrate status` reports the database schema is up to date.
-- Authenticated API integration coverage remains incomplete; isolated PostgreSQL authorization tests and local multi-role Playwright smoke coverage are verified in GitHub Actions. The public authentication boundary smoke suite is also verified.
+- Direct authenticated `/api/leads` isolation is now verified for Studio and EdTech employees in the local seeded Playwright suite, alongside isolated PostgreSQL authorization tests and multi-role UI smoke coverage. Broader authenticated route coverage remains incomplete; the public authentication boundary smoke suite is verified.
 - The latest Remember me browser assertion is locally present but not yet verified on the public alias because the corresponding Vercel deployment was rejected by build-rate limiting.
 - Real Blob storage access, because no Vercel Blob store/token is configured yet.
 - Vercel production environment configuration: Neon connection, `DIRECT_URL`, `SESSION_SECRET`, and `CRON_SECRET` are configured; end-to-end cron execution remains unverified.
