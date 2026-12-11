@@ -50,6 +50,7 @@
 - User-scoped saved lead filters are persisted in PostgreSQL and exposed through a protected API with create, apply, and delete controls.
 - Strict Excel (`.xlsx`/`.xls`) lead import is implemented alongside CSV with the same template validation, row limits, authorization, and transactional persistence.
 - Administrator-only import preview and CSV template endpoints now support write-free validation before the existing confirmed import transaction.
+- Import history is visible in administrator settings; completed batches can be safely rolled back by archiving their leads, with audit records for both actions.
 - Administrator-managed, division-scoped message templates are persisted in PostgreSQL with protected CRUD APIs, audit events, and a functional settings screen.
 - Administrator workspace settings are persisted in PostgreSQL with validated organization, timezone, currency, date-format, working-day, reminder, and notification preferences.
 - Login includes an explicit Remember me control with server-side 8-hour default sessions and optional 30-day remembered sessions.
@@ -79,11 +80,12 @@
 
 ## Not yet verified
 
-- Neon production migration verification is now green: `npx prisma migrate deploy` applied the pending `0005_app_settings` and `0006_joining_date` migrations, and `npx prisma migrate status` reports the database schema is up to date.
+- Neon production migration verification is green: `npx prisma migrate deploy` applied `0005_app_settings`, `0006_joining_date`, and `0007_import_batches`; `npx prisma migrate status` reports the database schema is up to date.
 - Authenticated API integration coverage and role-based Playwright e2e coverage remain incomplete; the isolated PostgreSQL transaction test is verified in GitHub Actions and is skipped locally because no disposable test database is configured here. The public authentication boundary smoke suite is verified.
 - The latest Remember me browser assertion is locally present but not yet verified on the public alias because the corresponding Vercel deployment was rejected by build-rate limiting.
 - Real Blob storage access, because no Vercel Blob store/token is configured yet.
 - Vercel production environment configuration: Neon connection, `DIRECT_URL`, `SESSION_SECRET`, and `CRON_SECRET` are configured; end-to-end cron execution remains unverified.
+- Public login boundary smoke was rechecked against `https://leadaxis369.vercel.app`: LeadAxis branding, password visibility, Remember me, and invalid-credential feedback rendered and interacted correctly. The alias still serves an older deployment and does not include the latest import-history UI.
 
 ## Honest deployment status
 
