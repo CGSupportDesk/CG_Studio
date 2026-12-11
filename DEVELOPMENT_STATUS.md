@@ -60,6 +60,7 @@
 - Dashboard “Today’s focus” actions now complete the corresponding persisted follow-up through `PATCH /api/follow-ups/:id` and refresh the live queue; the calendar shortcut is also actionable.
 - The dashboard lead table now uses server-side search, division/classification/stage filters, 25-row pagination, total counts, and real previous/next controls; dashboard metrics load from the authorized summary endpoint rather than the current page.
 - The primary lead entry form now exposes and validates the required Owner name field alongside the other original lead-entry fields.
+- Lead search now also matches lead links, websites, and exact tag values through the authorized server-side query.
 - Settings is now a functional account/security screen with password rotation and active-session revocation.
 - The Prisma initial migration and safe master-data seed are committed; `npm run admin:create` is a deliberate interactive bootstrap command.
 - Node.js 22 is pinned in `.nvmrc`; `npm run verify` is the combined local verification gate.

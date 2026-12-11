@@ -40,7 +40,7 @@ export async function GET(request: NextRequest) {
     ...(stage && Object.values(PipelineStage).includes(stage) ? { stage } : {}),
     ...(classification && Object.values(LeadClassification).includes(classification) ? { classification } : {}),
     ...(division ? { division: { name: division } } : {}),
-    ...(search ? { OR: [{ businessName: { contains: search, mode: 'insensitive' } }, { ownerName: { contains: search, mode: 'insensitive' } }, { reference: { contains: search, mode: 'insensitive' } }, { email: { contains: search, mode: 'insensitive' } }, { phone: { contains: search } }] } : {}),
+    ...(search ? { OR: [{ businessName: { contains: search, mode: 'insensitive' } }, { ownerName: { contains: search, mode: 'insensitive' } }, { reference: { contains: search, mode: 'insensitive' } }, { email: { contains: search, mode: 'insensitive' } }, { phone: { contains: search } }, { leadLink: { contains: search, mode: 'insensitive' } }, { website: { contains: search, mode: 'insensitive' } }, { tags: { has: search } }] } : {}),
   }
   const [items, total] = await prisma.$transaction([
     prisma.lead.findMany({ where, include: { division: true, owner: { select: { id: true, name: true, employeeId: true } }, followUps: { where: { status: 'PENDING' }, orderBy: { scheduledAt: 'asc' }, take: 1, select: { id: true } } }, orderBy: { updatedAt: 'desc' }, skip: (page - 1) * pageSize, take: pageSize }),
