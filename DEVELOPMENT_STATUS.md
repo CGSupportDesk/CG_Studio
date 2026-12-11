@@ -51,6 +51,7 @@
 - All mutating API requests now pass through a centralized same-origin guard when browsers provide an Origin header; cross-origin browser writes are rejected before route handlers execute.
 - The installable mobile shell now registers a minimal service worker; authenticated API responses are explicitly excluded from caching.
 - Follow-up calendar/action-center, performance reports with CSV export, notifications, audit-log UI, and role-aware navigation are implemented.
+- Dashboard “Today’s focus” actions now complete the corresponding persisted follow-up through `PATCH /api/follow-ups/:id` and refresh the live queue; the calendar shortcut is also actionable.
 - Settings is now a functional account/security screen with password rotation and active-session revocation.
 - The Prisma initial migration and safe master-data seed are committed; `npm run admin:create` is a deliberate interactive bootstrap command.
 - Node.js 22 is pinned in `.nvmrc`; `npm run verify` is the combined local verification gate.

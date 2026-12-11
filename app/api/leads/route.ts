@@ -41,7 +41,7 @@ export async function GET(request: NextRequest) {
     ...(search ? { OR: [{ businessName: { contains: search, mode: 'insensitive' } }, { ownerName: { contains: search, mode: 'insensitive' } }, { reference: { contains: search, mode: 'insensitive' } }, { email: { contains: search, mode: 'insensitive' } }, { phone: { contains: search } }] } : {}),
   }
   const [items, total] = await prisma.$transaction([
-    prisma.lead.findMany({ where, include: { division: true, owner: { select: { id: true, name: true, employeeId: true } } }, orderBy: { updatedAt: 'desc' }, skip: (page - 1) * pageSize, take: pageSize }),
+    prisma.lead.findMany({ where, include: { division: true, owner: { select: { id: true, name: true, employeeId: true } }, followUps: { where: { status: 'PENDING' }, orderBy: { scheduledAt: 'asc' }, take: 1, select: { id: true } } }, orderBy: { updatedAt: 'desc' }, skip: (page - 1) * pageSize, take: pageSize }),
     prisma.lead.count({ where }),
   ])
   return NextResponse.json({ items, page, pageSize, total }, { headers: { 'Cache-Control': 'private, no-store' } })
