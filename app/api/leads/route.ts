@@ -33,11 +33,13 @@ export async function GET(request: NextRequest) {
   const search = url.searchParams.get('search')?.trim()
   const stage = url.searchParams.get('stage') as PipelineStage | null
   const classification = url.searchParams.get('classification') as LeadClassification | null
+  const division = url.searchParams.get('division')?.trim()
   const where: Prisma.LeadWhereInput = {
     ...leadVisibilityWhere(user),
     archivedAt: url.searchParams.get('archived') === 'true' ? { not: null } : null,
     ...(stage && Object.values(PipelineStage).includes(stage) ? { stage } : {}),
     ...(classification && Object.values(LeadClassification).includes(classification) ? { classification } : {}),
+    ...(division ? { division: { name: division } } : {}),
     ...(search ? { OR: [{ businessName: { contains: search, mode: 'insensitive' } }, { ownerName: { contains: search, mode: 'insensitive' } }, { reference: { contains: search, mode: 'insensitive' } }, { email: { contains: search, mode: 'insensitive' } }, { phone: { contains: search } }] } : {}),
   }
   const [items, total] = await prisma.$transaction([
