@@ -55,7 +55,7 @@ test.describe('LeadAxis authenticated CRM smoke', () => {
     }
     await expect(overviewHeading).toBeVisible()
 
-    await page.getByRole('button', { name: 'Leads' }).click()
+    await page.getByRole('button', { name: 'Leads', exact: true }).click()
     await page.getByRole('button', { name: 'Add new lead' }).click()
     await page.getByRole('textbox', { name: 'Business name' }).fill(`E2E Lead ${Date.now()}`)
     await page.getByRole('textbox', { name: 'Phone number' }).fill('+919999999999')
