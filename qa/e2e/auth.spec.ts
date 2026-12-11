@@ -45,6 +45,11 @@ test.describe('LeadAxis authenticated CRM smoke', () => {
     await page.getByRole('textbox', { name: 'Username' }).fill(username!)
     await page.getByRole('textbox', { name: /Password/ }).fill(password!)
     await page.getByRole('button', { name: 'Sign in' }).click()
+    if (await page.getByRole('heading', { name: 'Set a new password' }).isVisible().catch(() => false)) {
+      await page.getByRole('textbox', { name: 'Current password' }).fill(password!)
+      await page.getByRole('textbox', { name: 'New password' }).fill('LeadAxisE2e12!')
+      await page.getByRole('button', { name: 'Update password' }).click()
+    }
     await expect(page.getByRole('heading', { name: 'Sales overview' })).toBeVisible()
 
     await page.getByRole('button', { name: 'Leads' }).click()

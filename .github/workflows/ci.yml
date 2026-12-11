@@ -67,9 +67,30 @@ jobs:
       - name: Build production bundle
         run: npm run build
 
+      - name: Seed isolated E2E administrator
+        env:
+          SEED_DEMO_DATA: '1'
+        run: npm run db:seed
+
+      - name: Start local production server
+        run: |
+          nohup npm run start -- -p 3000 > /tmp/leadaxis-next.log 2>&1 &
+          for attempt in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:3000/ > /dev/null; then exit 0; fi
+            sleep 2
+          done
+          cat /tmp/leadaxis-next.log
+          exit 1
+
       - name: Install Playwright browser
-        if: ${{ vars.LEADAXIS_E2E_BASE_URL != '' }}
         run: npm run test:e2e:install
+
+      - name: Run local authenticated Playwright smoke tests
+        env:
+          E2E_BASE_URL: http://127.0.0.1:3000
+          E2E_USERNAME: demo.admin
+          E2E_PASSWORD: LeadAxisDemo12!
+        run: npm run test:e2e
 
       - name: Run public authentication smoke tests
         if: ${{ vars.LEADAXIS_E2E_BASE_URL != '' }}
