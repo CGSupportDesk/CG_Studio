@@ -62,6 +62,7 @@
 - The primary lead entry form now exposes and validates the required Owner name field alongside the other original lead-entry fields.
 - Lead search now also matches lead links, websites, and exact tag values through the authorized server-side query.
 - Reports now passes the authenticated role into its UI and shows sales-target management controls only to administrators; the API permission check remains authoritative.
+- The authenticated Playwright smoke now also opens Team performance and asserts the administrator-only Save target control.
 - Settings is now a functional account/security screen with password rotation and active-session revocation.
 - The Prisma initial migration and safe master-data seed are committed; `npm run admin:create` is a deliberate interactive bootstrap command.
 - Node.js 22 is pinned in `.nvmrc`; `npm run verify` is the combined local verification gate.
