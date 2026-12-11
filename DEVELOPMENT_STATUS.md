@@ -66,6 +66,7 @@
 - GitHub Actions run 51 for commit `d89c3cf` completed successfully, including both real PostgreSQL persistence and division/ownership isolation tests, typecheck, lint, and production build; public Playwright steps remained correctly skipped without an E2E base URL.
 - GitHub Actions run 63 for commit `b3f7d4e` completed successfully, including migrations, both PostgreSQL integration tests, typecheck, lint, and production build; Playwright steps remained correctly skipped without an isolated public E2E target.
 - GitHub Actions run 66 for commit `2f033bb` completed successfully, including migrations, both PostgreSQL integration tests, typecheck, lint, and production build; Playwright steps remained correctly skipped without an isolated public E2E target.
+- GitHub Actions run 73 for commit `9d2c480` completed successfully, including the isolated PostgreSQL checks and local authenticated Playwright smoke flow through first-password change, lead creation, Pipeline, Calendar, and logout.
 - Playwright authentication smoke coverage is configured in `qa/e2e/auth.spec.ts`; the last deployed public build passed all four pre-Remember-me smoke tests.
 - The opt-in authenticated Playwright smoke now covers login, lead creation, pipeline/calendar navigation, and logout when `E2E_USERNAME`/`E2E_PASSWORD` are supplied for an isolated deployment.
 - The scheduled reminder helper is covered by unit tests for exact bearer authorization and stable daily deduplication; live Vercel cron execution still depends on deployment verification.
@@ -82,7 +83,7 @@
 ## Not yet verified
 
 - Neon production migration verification is green: `npx prisma migrate deploy` applied `0005_app_settings`, `0006_joining_date`, and `0007_import_batches`; `npx prisma migrate status` reports the database schema is up to date.
-- Authenticated API integration coverage and role-based Playwright e2e coverage remain incomplete; the isolated PostgreSQL transaction test is verified in GitHub Actions and is skipped locally because no disposable test database is configured here. The public authentication boundary smoke suite is verified.
+- Authenticated API integration coverage and multi-role Playwright e2e coverage remain incomplete; the isolated PostgreSQL transaction test and one local authenticated administrator smoke flow are verified in GitHub Actions. The public authentication boundary smoke suite is also verified.
 - The latest Remember me browser assertion is locally present but not yet verified on the public alias because the corresponding Vercel deployment was rejected by build-rate limiting.
 - Real Blob storage access, because no Vercel Blob store/token is configured yet.
 - Vercel production environment configuration: Neon connection, `DIRECT_URL`, `SESSION_SECRET`, and `CRON_SECRET` are configured; end-to-end cron execution remains unverified.
