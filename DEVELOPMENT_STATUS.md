@@ -53,6 +53,7 @@
 - Settings is now a functional account/security screen with password rotation and active-session revocation.
 - The Prisma initial migration and safe master-data seed are committed; `npm run admin:create` is a deliberate interactive bootstrap command.
 - Node.js 22 is pinned in `.nvmrc`; `npm run verify` is the combined local verification gate.
+- `npm run test:integration` now targets an isolated PostgreSQL test suite; GitHub Actions provisions PostgreSQL 16, applies migrations, and runs the transactional persistence test without production credentials.
 - Playwright authentication smoke coverage is configured in `qa/e2e/auth.spec.ts`; the last deployed public build passed all four pre-Remember-me smoke tests.
 - The scheduled reminder helper is covered by unit tests for exact bearer authorization and stable daily deduplication; live Vercel cron execution still depends on deployment verification.
 - The GitHub Actions browser job is opt-in through the `LEADAXIS_E2E_BASE_URL` repository variable; the current Vercel alias is not a valid CI target while Vercel reports build-rate-limit failures.
@@ -67,7 +68,7 @@
 ## Not yet verified
 
 - Applying the migration and seed against the provisioned Neon production database: the additive migrations and seed data were applied/checked with direct database tooling; local Prisma migration status remains affected by the provider-specific schema-engine error and is not claimed as green.
-- API integration coverage and authenticated Playwright e2e coverage against isolated test infrastructure; the public authentication boundary smoke suite is verified.
+- Authenticated API integration coverage and role-based Playwright e2e coverage remain incomplete; the isolated PostgreSQL transaction test is configured for CI but has not been executed locally because no disposable test database is configured here. The public authentication boundary smoke suite is verified.
 - The latest Remember me browser assertion is locally present but not yet verified on the public alias because the corresponding Vercel deployment was rejected by build-rate limiting.
 - Real Blob storage access, because no Vercel Blob store/token is configured yet.
 - Vercel production environment configuration: Neon connection, `DIRECT_URL`, `SESSION_SECRET`, and `CRON_SECRET` are configured; end-to-end cron execution remains unverified.
