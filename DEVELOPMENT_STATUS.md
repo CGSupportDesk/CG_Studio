@@ -18,6 +18,7 @@
 - Interactive lead table search and division filter.
 - Add-lead modal wired to `POST /api/leads` and refreshed from the authenticated server scope.
 - Admin lead entry can select an active division and owner through the protected divisions API; all roles can capture lead source and service interest.
+- Administrator-managed lead source and service-interest lists are persisted in workspace settings, validated server-side, and offered as lead-entry suggestions.
 - Light/dark mode toggle.
 - `npm run build` passes.
 - `npm run lint` passes.
@@ -67,7 +68,7 @@
 
 ## In progress
 
-- Complete the remaining dashboard workflows: richer calendar/report interactions, broader master-data management, and employee profile fields beyond the current edit form.
+- Complete the remaining dashboard workflows: richer calendar/report interactions, additional master-data categories beyond sources and service interests, and employee profile fields beyond the current edit form.
 - Add API integration tests against an isolated Neon test database and authenticated e2e coverage for each role and major CRM flow.
 - Complete production data-import workflows beyond the current strict CSV/Excel path, including import history, preview/rollback handling, and larger-file processing.
 
