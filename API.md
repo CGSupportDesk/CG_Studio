@@ -35,4 +35,6 @@ The production API will be implemented as server-side route handlers. Every auth
 - `POST /api/users/:id/password` — administrator-only password reset with session revocation.
 - `PATCH /api/users/:id/status` — administrator-only account activation/deactivation with last-admin protection.
 - `GET/POST /api/leads/:id/attachments` — list or upload private, size/type-validated Vercel Blob attachments.
+- `POST /api/leads/import/preview` — administrator-only, write-free CSV/Excel validation preview (first 100 rows plus counts).
+- `GET /api/leads/import/template` — administrator-only CSV template download.
 - `GET/DELETE /api/attachments/:id` — stream or remove an attachment only after lead authorization.
