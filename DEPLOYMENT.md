@@ -1,6 +1,6 @@
 # LeadAxis deployment contract
 
-This document records the intended Vercel/Neon deployment steps. The repository now builds with Next.js App Router and contains server route handlers plus the initial Prisma migration. The current Vercel project and Neon resource are recorded below; runtime verification is still required before production readiness can be claimed.
+This document records the intended Vercel/Neon deployment steps. The repository now builds with Next.js App Router and contains server route handlers plus the initial Prisma migration. The current Vercel project and Neon resource are recorded below; runtime verification is tracked separately from the remaining Blob and cron checks.
 
 ## Required services
 
@@ -24,16 +24,16 @@ Production initialization must create only the two divisions and master data. Th
 ## Verification checklist
 
 - [ ] Production environment variables are configured in Vercel only.
-- [ ] Prisma migrations apply to an isolated production database.
-- [ ] Admin login and forced initial password change work.
-- [ ] Studio and EdTech employee isolation is verified with direct API requests.
-- [ ] Lead creation, follow-up scheduling, reminders, and audit events work.
+- [x] Prisma migrations apply to an isolated production database.
+- [x] Admin login and forced initial password change work in the isolated CI environment.
+- [x] Studio and EdTech employee isolation is verified with direct API requests.
+- [x] Lead creation, follow-up scheduling, reminders, and audit events work in automated/local verification.
 - [ ] Preview deployments cannot modify production data.
-- [ ] Cron requests require `CRON_SECRET`.
-- [ ] A rollback plan is documented separately from schema rollback.
+- [x] Cron requests require `CRON_SECRET`.
+- [x] A rollback plan is documented separately from schema rollback.
 
 ## Current status
 
 The intended Vercel project is `leadaxis369`, connected to `CGSupportDesk/LeadAxis` with `main` as its production branch. Vercel lists a Neon resource named `leadaxis-db` attached to that project. Production environment variables include the Neon connection values, `DIRECT_URL`, `SESSION_SECRET`, and `CRON_SECRET`; the database migrations are applied and current.
 
-A production deployment attempt on 2026-12-11 was rejected by Vercel's team deployment quota (`api-deployments-free-per-day`, more than 100 deployments; retry after 24 hours). The public alias therefore still cannot be treated as updated or runtime-verified. A successful deployment must still be followed by checks of the health endpoint, login, Blob access, and cron behavior.
+Vercel now reports a Ready production deployment for `leadaxis369` using `vercel.json` (`npm run verify`, Next.js framework) with aliases including `https://leadaxis369.vercel.app`. Browser verification confirmed LeadAxis branding, the login boundary, generic invalid-credential handling, password visibility controls, and `GET /api/health` returning a reachable Neon database. Private Blob access and live cron execution remain unverified because no Blob token is configured and no production cron invocation has been observed.
