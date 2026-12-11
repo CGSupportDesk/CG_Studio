@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, request as playwrightRequest, test } from '@playwright/test'
 
 test.describe('LeadAxis authentication boundary', () => {
   test('renders the branded login page', async ({ page }) => {
@@ -93,5 +93,27 @@ test.describe('LeadAxis division isolation', () => {
     await signIn(page, 'demo.edtech')
     await expect(page.locator('button.lead-name-button').filter({ hasText: 'EdTech Demo Lead' })).toBeVisible()
     await expect(page.locator('button.lead-name-button').filter({ hasText: 'Studio Demo Lead' })).toHaveCount(0)
+  })
+
+  test('scopes authenticated lead API responses by employee division', async () => {
+    test.skip(process.env.E2E_LOCAL_SEED !== '1', 'Requires the isolated CI seed')
+    const baseURL = process.env.E2E_BASE_URL ?? 'http://127.0.0.1:3000'
+    const studio = await playwrightRequest.newContext({ baseURL })
+    const edtech = await playwrightRequest.newContext({ baseURL })
+    try {
+      await studio.post('/api/auth/login', { data: { username: 'demo.studio', password: 'LeadAxisDemo12!' } })
+      await edtech.post('/api/auth/login', { data: { username: 'demo.edtech', password: 'LeadAxisDemo12!' } })
+      const studioResponse = await studio.get('/api/leads')
+      const edtechResponse = await edtech.get('/api/leads')
+      expect(studioResponse.ok()).toBe(true)
+      expect(edtechResponse.ok()).toBe(true)
+      const studioPayload = await studioResponse.json()
+      const edtechPayload = await edtechResponse.json()
+      expect(studioPayload.items.map((item: { businessName: string }) => item.businessName)).toEqual(['Studio Demo Lead'])
+      expect(edtechPayload.items.map((item: { businessName: string }) => item.businessName)).toEqual(['EdTech Demo Lead'])
+    } finally {
+      await studio.dispose()
+      await edtech.dispose()
+    }
   })
 })
