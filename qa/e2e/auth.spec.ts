@@ -73,3 +73,24 @@ test.describe('LeadAxis authenticated CRM smoke', () => {
     await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible()
   })
 })
+
+test.describe('LeadAxis division isolation', () => {
+  async function signIn(page: import('@playwright/test').Page, username: string) {
+    await page.goto('/')
+    await page.getByRole('textbox', { name: 'Username' }).fill(username)
+    await page.getByRole('textbox', { name: /Password/ }).fill('LeadAxisDemo12!')
+    await page.getByRole('button', { name: 'Sign in' }).click()
+    await expect(page.getByRole('heading', { name: 'Sales overview' })).toBeVisible()
+  }
+
+  test('keeps Studio and EdTech employee leads isolated', async ({ page }) => {
+    test.skip(process.env.E2E_LOCAL_SEED !== '1', 'Requires the isolated CI seed')
+    await signIn(page, 'demo.studio')
+    await expect(page.getByText('Studio Demo Lead', { exact: true })).toBeVisible()
+    await expect(page.getByText('EdTech Demo Lead', { exact: true })).toHaveCount(0)
+    await page.getByTitle('Sign out').click()
+    await signIn(page, 'demo.edtech')
+    await expect(page.getByText('EdTech Demo Lead', { exact: true })).toBeVisible()
+    await expect(page.getByText('Studio Demo Lead', { exact: true })).toHaveCount(0)
+  })
+})

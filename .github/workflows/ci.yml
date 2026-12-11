@@ -90,6 +90,7 @@ jobs:
           E2E_BASE_URL: http://127.0.0.1:3000
           E2E_USERNAME: demo.admin
           E2E_PASSWORD: LeadAxisDemo12!
+          E2E_LOCAL_SEED: '1'
         run: npm run test:e2e
 
       - name: Run public authentication smoke tests
