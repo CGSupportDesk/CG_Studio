@@ -75,7 +75,7 @@
 
 - Complete the remaining dashboard workflows: richer calendar/report interactions, additional master-data categories beyond sources and service interests, and employee profile fields beyond the current edit form.
 - Add API integration tests against an isolated Neon test database and authenticated e2e coverage for each role and major CRM flow.
-- Complete production data-import workflows beyond the current strict CSV/Excel path, including import history, preview/rollback handling, and larger-file processing.
+- Larger-file processing beyond the bounded 1,000-row import limit remains future work; import preview, batch history, and safe archive-based rollback are now implemented.
 
 ## Not yet verified
 

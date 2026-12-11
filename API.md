@@ -19,6 +19,8 @@ The production API will be implemented as server-side route handlers. Every auth
 - `POST /api/leads/:id/follow-ups` — schedule a follow-up and write an activity.
 - `GET/POST /api/leads/:id/activities` — read or record a comment/contact interaction and update last-contacted state transactionally.
 - `POST /api/leads/import` — validate a CSV upload, report row errors, and import within a bounded transaction.
+- `GET /api/leads/import/history` — administrator-only recent import batches and created-lead counts.
+- `POST /api/leads/import/:batchId/rollback` — administrator-only safe rollback that archives leads from a completed batch and records an audit event.
 - `GET /api/leads/export` — administrator-only export with the applied filters.
 
 ## Admin and operations

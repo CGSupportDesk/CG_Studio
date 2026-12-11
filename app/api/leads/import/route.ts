@@ -18,7 +18,8 @@ export async function POST(request: NextRequest) {
     const rows = excel ? parseLeadsFromSpreadsheet(await file.arrayBuffer()) : parseLeadsFromCsv(await file.text())
     if (rows.length > 1000) return NextResponse.json({ error: 'Import is limited to 1,000 rows per request' }, { status: 422 })
     const divisions = await prisma.division.findMany({ where: { active: true }, include: { users: true } })
-    const created = await prisma.$transaction(async tx => {
+    const result = await prisma.$transaction(async tx => {
+      const batch = await tx.importBatch.create({ data: { fileName: file.name, totalRows: rows.length, createdRows: 0, createdById: user.id } })
       let count = 0
       for (const row of rows) {
         const division = divisions.find(item => item.name.toLowerCase() === row.division.trim().toLowerCase())
@@ -29,14 +30,16 @@ export async function POST(request: NextRequest) {
         if (!division || !owner || !validation.valid || (!row.value && !row.followUp && !row.owner)) throw new Error(`Invalid import row for ${row.business || 'unnamed lead'}`)
         const duplicate = await tx.lead.findFirst({ where: buildDuplicateLeadWhere(division.id, validation.normalized), select: { reference: true } })
         if (duplicate) throw new Error(`Duplicate active lead found for ${row.business}`)
-        const lead = await tx.lead.create({ data: { reference: row.id || `LD-${Date.now().toString(36).toUpperCase()}-${count}`, businessName: validation.normalized.businessName, leadLink: validation.normalized.leadLink || null, phone: validation.normalized.phone || null, email: validation.normalized.email || null, ownerName: ownerName || owner.name, classification, stage: row.stage.toUpperCase().replaceAll(' ', '_') as 'NEW_LEAD', contactChannels: row.contactChannel ? row.contactChannel.split(/[;,]/).map(channel => channel.trim().toUpperCase()).filter(Boolean) : [], source: row.source || null, estimatedValue: row.value ? Number(row.value.replace(/[^0-9.-]/g, '')) : null, nextFollowUpAt: row.followUp ? new Date(row.followUp) : null, divisionId: division.id, ownerId: owner.id, createdById: user.id, updatedById: user.id } })
+        const lead = await tx.lead.create({ data: { reference: row.id || `LD-${Date.now().toString(36).toUpperCase()}-${count}`, businessName: validation.normalized.businessName, leadLink: validation.normalized.leadLink || null, phone: validation.normalized.phone || null, email: validation.normalized.email || null, ownerName: ownerName || owner.name, classification, stage: row.stage.toUpperCase().replaceAll(' ', '_') as 'NEW_LEAD', contactChannels: row.contactChannel ? row.contactChannel.split(/[;,]/).map(channel => channel.trim().toUpperCase()).filter(Boolean) : [], source: row.source || null, estimatedValue: row.value ? Number(row.value.replace(/[^0-9.-]/g, '')) : null, nextFollowUpAt: row.followUp ? new Date(row.followUp) : null, divisionId: division.id, ownerId: owner.id, createdById: user.id, updatedById: user.id, importBatchId: batch.id } })
         if (row.comments) await tx.activity.create({ data: { type: 'COMMENT', body: row.comments, leadId: lead.id, userId: user.id } })
         await tx.auditLog.create({ data: { action: 'LEAD_IMPORTED', entityType: 'Lead', entityId: lead.id, after: { reference: lead.reference }, userId: user.id } })
         count += 1
       }
-      return count
+      await tx.importBatch.update({ where: { id: batch.id }, data: { createdRows: count } })
+      await tx.auditLog.create({ data: { action: 'IMPORT_BATCH_CREATED', entityType: 'ImportBatch', entityId: batch.id, after: { fileName: file.name, totalRows: rows.length, createdRows: count }, userId: user.id } })
+      return { count, batchId: batch.id }
     })
-    return NextResponse.json({ created })
+    return NextResponse.json({ created: result.count, batchId: result.batchId })
   } catch (error) {
     return NextResponse.json({ error: error instanceof Error ? error.message : 'Unable to import leads' }, { status: 422 })
   }

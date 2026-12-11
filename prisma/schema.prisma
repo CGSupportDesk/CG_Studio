@@ -93,6 +93,7 @@ model User {
   savedFilters          SavedFilter[]
   createdTemplates       MessageTemplate[] @relation("TemplateCreator")
   updatedSettings        AppSetting[] @relation("SettingUpdater")
+  importBatches          ImportBatch[] @relation("ImportBatchCreator")
   auditLogs             AuditLog[]
   createdAt             DateTime      @default(now())
   updatedAt             DateTime      @updatedAt
@@ -163,12 +164,30 @@ model Lead {
   activities          Activity[]
   followUps           FollowUp[]
   attachments         Attachment[]
+  importBatchId       String?
+  importBatch         ImportBatch? @relation(fields: [importBatchId], references: [id], onDelete: SetNull)
   createdAt           DateTime          @default(now())
   updatedAt           DateTime          @updatedAt
 
   @@index([divisionId, ownerId, archivedAt])
   @@index([stage, classification])
   @@index([nextFollowUpAt])
+  @@index([importBatchId])
+}
+
+model ImportBatch {
+  id           String   @id @default(cuid())
+  fileName     String
+  totalRows    Int
+  createdRows  Int
+  status       String   @default("COMPLETED")
+  createdById  String
+  createdBy    User     @relation("ImportBatchCreator", fields: [createdById], references: [id])
+  rolledBackAt DateTime?
+  createdAt    DateTime @default(now())
+  leads        Lead[]
+
+  @@index([createdById, createdAt])
 }
 
 model Activity {
