@@ -1,6 +1,6 @@
 # LeadAxis deployment contract
 
-This document records the intended Vercel/Neon deployment steps. The repository now builds with Next.js App Router and contains server route handlers plus the initial Prisma migration. This checklist still requires real Neon and Vercel environment configuration before production readiness can be claimed.
+This document records the intended Vercel/Neon deployment steps. The repository now builds with Next.js App Router and contains server route handlers plus the initial Prisma migration. The current Vercel project and Neon resource are recorded below; runtime verification is still required before production readiness can be claimed.
 
 ## Required services
 
@@ -34,4 +34,6 @@ Production initialization must create only the two divisions and master data. Th
 
 ## Current status
 
-The Neon production database has been provisioned and additive migrations/seed data were applied with direct database tooling. Local Prisma migration status still reports a provider-specific schema-engine error, so that check is not claimed as green. GitHub reports a completed deployment for a Vercel project named `leadaxis`, but browser verification shows that domain serves a separate marketing site rather than this CRM. The intended CRM alias `leadaxis369.vercel.app` still reports provider rate limiting and has not been updated with the latest build. The Vercel project must be reconnected to this repository (or the correct CRM project selected) before the deployed runtime can be called production-ready.
+The intended Vercel project is `leadaxis369`, connected to `CGSupportDesk/LeadAxis` with `main` as its production branch. Vercel lists a Neon resource named `leadaxis-db` attached to that project. Production environment variables include the Neon connection values, `DIRECT_URL`, `SESSION_SECRET`, and `CRON_SECRET`; the database migrations are applied and current.
+
+A production deployment attempt on 2026-12-11 was rejected by Vercel's team deployment quota (`api-deployments-free-per-day`, more than 100 deployments; retry after 24 hours). The public alias therefore still cannot be treated as updated or runtime-verified. A successful deployment must still be followed by checks of the health endpoint, login, Blob access, and cron behavior.

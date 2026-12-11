@@ -75,6 +75,7 @@
 - The production cron contract is `/api/cron/reminders` at 03:00 UTC (08:30 IST), with `/api/cron/follow-ups` retained as a compatibility route; follow-up rescheduling now preserves the prior record and writes a replacement plus activity metadata transactionally.
 - The GitHub Actions browser job is opt-in through the `LEADAXIS_E2E_BASE_URL` repository variable; the current Vercel alias is not a valid CI target while Vercel reports build-rate-limit failures.
 - `vercel.json` now uses the unified verification build and LeadAxis-specific security headers without legacy external media or form endpoints.
+- Vercel confirms the intended `leadaxis369` project is connected to `CGSupportDesk/LeadAxis` on `main`, with a Neon resource named `leadaxis-db` attached and production connection variables present.
 
 ## In progress
 
@@ -92,6 +93,7 @@
 - Public login boundary smoke was rechecked against `https://leadaxis369.vercel.app`: LeadAxis branding, password visibility, Remember me, and invalid-credential feedback rendered and interacted correctly. The alias still serves an older deployment and does not include the latest import-history UI.
 - GitHub’s Vercel status for commit `f3fe7f7` reports a completed deployment for the configured `leadaxis` project; the legacy `leadaxis369` and `leadaxis123` projects remain provider-rate-limited. Runtime behavior, production alias selection, Blob access, and live cron execution remain unverified.
 - Browser verification shows `https://leadaxis.vercel.app` currently serves a separate marketing site, while `https://leadaxis369.vercel.app` serves the LeadAxis CRM login shell. The successful `leadaxis` status therefore does not establish that the CRM is deployed at the intended public URL.
+- A direct production deployment attempt on 2026-12-11 was rejected by Vercel's `api-deployments-free-per-day` team quota after the upload; the CRM alias remains unverified until the quota resets or the team plan/limit is resolved.
 
 ## Honest deployment status
 
