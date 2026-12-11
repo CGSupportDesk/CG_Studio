@@ -17,6 +17,7 @@
 - Responsive dashboard layout.
 - Interactive lead table search and division filter.
 - Add-lead modal wired to `POST /api/leads` and refreshed from the authenticated server scope.
+- Admin lead entry can select an active division and owner through the protected divisions API; all roles can capture lead source and service interest.
 - Light/dark mode toggle.
 - `npm run build` passes.
 - `npm run lint` passes.
