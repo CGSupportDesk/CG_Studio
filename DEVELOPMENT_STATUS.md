@@ -38,6 +38,7 @@
 - Administrator target management is now available in Reports/Team performance, with division- or employee-scoped monthly lead, conversion, and revenue targets persisted through the secured targets API.
 - Administrator user-management UI is implemented against the secured user/division APIs, including account creation, division/role assignment, password reset, activation and deactivation actions.
 - Lead detail, activity history, contact logging, stage/classification updates, follow-up scheduling, and private attachment controls are implemented.
+- Lead creation rejects matching active records within the permitted division by business name, email, or normalized phone; the matching predicate is covered by tests.
 - Administrator archive and restore controls are implemented with server-side role checks, optimistic versioning, and audit events.
 - Administrator lead transfer is implemented as a same-division, active-recipient transaction with version increments and an audit event; the UI prevents cross-division targets.
 - Administrator employee editing is implemented with guarded name/contact/role/division updates; division changes are refused until active leads are transferred and last-admin demotion is prevented.

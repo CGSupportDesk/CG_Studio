@@ -9,6 +9,7 @@ import * as XLSX from 'xlsx'
 import { validatePassword } from '../src/lib/password-policy'
 import { readServerEnv } from '../src/lib/env'
 import { followUpNotificationDedupeKey, isAuthorizedCronRequest } from '../src/lib/cron'
+import { buildDuplicateLeadWhere } from '../src/lib/lead-duplicates'
 import { middleware } from '../middleware'
 import { NextRequest } from 'next/server'
 
@@ -111,6 +112,13 @@ describe('LeadAxis scheduled reminders', () => {
     expect(isAuthorizedCronRequest('Bearer wrong', 'cron-secret')).toBe(false)
     expect(isAuthorizedCronRequest(null, 'cron-secret')).toBe(false)
     expect(followUpNotificationDedupeKey('follow-1', new Date('2026-12-11T18:30:00Z'))).toBe('follow-up:follow-1:2026-12-11')
+  })
+})
+
+describe('LeadAxis duplicate lead detection', () => {
+  it('matches active leads within the same division by business, email, or normalized phone', () => {
+    expect(buildDuplicateLeadWhere('studio', { businessName: 'Acme Studio', email: 'hello@acme.test', phone: '+919876543210' })).toEqual({ divisionId: 'studio', archivedAt: null, OR: [{ businessName: { equals: 'Acme Studio', mode: 'insensitive' } }, { email: 'hello@acme.test' }, { phone: '+919876543210' }] })
+    expect(buildDuplicateLeadWhere('edtech', { businessName: 'North Academy' }).OR).toHaveLength(1)
   })
 })
 

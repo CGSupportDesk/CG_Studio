@@ -5,6 +5,7 @@ import { getCurrentUser } from '../../../src/server/auth'
 import { leadVisibilityWhere, assertDivisionAccess } from '../../../src/server/authorization'
 import { prisma } from '../../../src/server/prisma'
 import { validateLeadInput } from '../../../src/lib/lead-validation'
+import { buildDuplicateLeadWhere } from '../../../src/lib/lead-duplicates'
 
 const leadSchema = z.object({
   businessName: z.string().trim().min(1).max(240),
@@ -58,7 +59,7 @@ export async function POST(request: NextRequest) {
     assertDivisionAccess(user, divisionId)
     const [division, owner] = await Promise.all([prisma.division.findUnique({ where: { id: divisionId } }), prisma.user.findUnique({ where: { id: ownerId } })])
     if (!division || !owner || owner.divisionId !== divisionId || owner.status !== 'ACTIVE') return NextResponse.json({ error: 'Invalid lead assignment' }, { status: 422 })
-    const duplicate = await prisma.lead.findFirst({ where: { divisionId, archivedAt: null, OR: [{ businessName: { equals: validation.normalized.businessName, mode: 'insensitive' } }, ...(validation.normalized.email ? [{ email: validation.normalized.email }] : []), ...(validation.normalized.phone ? [{ phone: validation.normalized.phone }] : [])] }, select: { id: true, reference: true, businessName: true } })
+    const duplicate = await prisma.lead.findFirst({ where: buildDuplicateLeadWhere(divisionId, validation.normalized), select: { id: true, reference: true, businessName: true } })
     if (duplicate) return NextResponse.json({ error: 'A matching active lead already exists', duplicate }, { status: 409 })
     const created = await prisma.$transaction(async tx => {
       const lead = await tx.lead.create({ data: { reference: `LD-${Date.now().toString(36).toUpperCase()}`, businessName: validation.normalized.businessName, leadLink: validation.normalized.leadLink || null, phone: validation.normalized.phone || null, email: validation.normalized.email || null, ownerName: input.ownerName || null, classification: input.classification, contactChannels: input.contactChannels, nextFollowUpAt: input.nextFollowUpAt ? new Date(input.nextFollowUpAt) : null, source: input.source || null, serviceInterest: input.serviceInterest || null, estimatedValue: input.estimatedValue, divisionId, ownerId, createdById: user.id, updatedById: user.id } })
