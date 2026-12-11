@@ -87,6 +87,11 @@ describe('LeadAxis export', () => {
     XLSX.utils.book_append_sheet(badWorkbook, XLSX.utils.aoa_to_sheet([['wrong', 'headers']]), 'Leads')
     expect(() => parseLeadsFromSpreadsheet(XLSX.write(badWorkbook, { type: 'array', bookType: 'xlsx' }))).toThrow('headers')
   })
+
+  it('parses the full administrator import template', () => {
+    const csv = 'Business Name,Lead Link,Phone Number,Email,Owner Name,Lead Classification,Contact Channel,Comments,Next Follow-up Date,Sales Status,Lead Source,Assigned Employee,Business Division,Estimated Deal Value\nAcme Studio,https://example.com,+919876543210,hello@example.com,Amal,Hot,Call,Initial enquiry,2026-12-20,New Lead,Referral,Amal,Studio,50000\n'
+    expect(parseLeadsFromCsv(csv)[0]).toMatchObject({ business: 'Acme Studio', leadLink: 'https://example.com', phone: '+919876543210', email: 'hello@example.com', source: 'Referral', assignedEmployee: 'Amal', division: 'Studio', value: '50000' })
+  })
 })
 
 describe('LeadAxis password policy', () => {
