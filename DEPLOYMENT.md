@@ -34,4 +34,4 @@ Production initialization must create only the two divisions and master data. Th
 
 ## Current status
 
-The GitHub-connected Vercel project has a successful Next.js build, but no Neon database credentials have been supplied or configured from this workspace. The deployed runtime must not be called production-ready until the unchecked items are executed.
+The Neon production database has been provisioned and additive migrations/seed data were applied with direct database tooling. Local Prisma migration status still reports a provider-specific schema-engine error, so that check is not claimed as green. The GitHub-connected Vercel project is currently returning `Deployment rate limited — retry in 24 hours` for pushed commits; the public alias has not been updated with the latest build. The deployed runtime must not be called production-ready until the unchecked items are executed.
