@@ -1,6 +1,12 @@
 import { expect, request as playwrightRequest, test } from '@playwright/test'
 
 test.describe('LeadAxis authentication boundary', () => {
+  test('reports a non-sensitive application health status', async ({ request }) => {
+    const response = await request.get('/api/health')
+    expect(response.status()).toBe(200)
+    await expect(response.json()).resolves.toMatchObject({ ok: true, app: 'LeadAxis', database: 'reachable' })
+  })
+
   test('renders the branded login page', async ({ page }) => {
     await page.goto('/')
     await expect(page).toHaveTitle('LeadAxis')

@@ -4,6 +4,7 @@ The production API will be implemented as server-side route handlers. Every auth
 
 ## Authentication
 
+- `GET /api/health` — return non-sensitive LeadAxis/database reachability status for deployment checks.
 - `POST /api/auth/login` — validate credentials, rotate a session token, and set an HTTP-only cookie.
 - `POST /api/auth/logout` — revoke the current database session and clear the cookie.
 - `POST /api/auth/change-password` — change the authenticated user's password and revoke older sessions when required.
