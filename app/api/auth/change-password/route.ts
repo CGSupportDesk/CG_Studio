@@ -6,7 +6,7 @@ import { validatePassword } from '../../../../src/lib/password-policy'
 import { createSessionToken, hashSessionToken, sessionExpiry } from '../../../../src/lib/session'
 import { prisma } from '../../../../src/server/prisma'
 
-const passwordSchema = z.object({ currentPassword: z.string().min(1), newPassword: z.string().min(12).max(256) })
+const passwordSchema = z.object({ currentPassword: z.string().min(1), newPassword: z.string().min(1).max(256) })
 
 export async function POST(request: NextRequest) {
   const user = await getCurrentUser(request)

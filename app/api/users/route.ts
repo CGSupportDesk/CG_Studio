@@ -6,7 +6,7 @@ import { assertAdmin } from '../../../src/server/authorization'
 import { prisma } from '../../../src/server/prisma'
 import { validatePassword } from '../../../src/lib/password-policy'
 
-const userSchema = z.object({ name: z.string().trim().min(1).max(160), username: z.string().trim().min(3).max(80), email: z.string().trim().email().optional().or(z.literal('')), phone: z.string().trim().max(40).optional().or(z.literal('')), joiningDate: z.string().date().optional().or(z.literal('')), password: z.string().min(12).max(256), divisionId: z.string().min(1), role: z.enum(['ADMIN', 'SALES_EXECUTIVE']).default('SALES_EXECUTIVE'), status: z.enum(['ACTIVE', 'INACTIVE']).default('ACTIVE'), leadTarget: z.number().int().nonnegative().optional(), conversionTarget: z.number().int().nonnegative().optional(), revenueTarget: z.number().nonnegative().optional() })
+const userSchema = z.object({ name: z.string().trim().min(1).max(160), username: z.string().trim().min(3).max(80), email: z.string().trim().email().optional().or(z.literal('')), phone: z.string().trim().max(40).optional().or(z.literal('')), joiningDate: z.string().date().optional().or(z.literal('')), password: z.string().min(1).max(256), divisionId: z.string().min(1), role: z.enum(['ADMIN', 'SALES_EXECUTIVE']).default('SALES_EXECUTIVE'), status: z.enum(['ACTIVE', 'INACTIVE']).default('ACTIVE'), leadTarget: z.number().int().nonnegative().optional(), conversionTarget: z.number().int().nonnegative().optional(), revenueTarget: z.number().nonnegative().optional() })
 
 export async function GET(request: NextRequest) {
   const user = await getCurrentUser(request)

@@ -26,7 +26,7 @@ async function main() {
   const username = (await ask('Administrator username')).toLowerCase()
   const name = await ask('Administrator name')
   const password = await ask('Administrator password', true)
-  if (!username || !name || password.length < 12) throw new Error('Username, name, and a 12+ character password are required')
+  if (!username || !name || !password) throw new Error('Username, name, and a password are required')
   const divisions = await prisma.division.findMany({ where: { active: true }, orderBy: { name: 'asc' } })
   if (divisions.length === 0) throw new Error('Run prisma db seed first so Studio and EdTech exist')
   const passwordHash = await argon2.hash(password, { type: argon2.argon2id })

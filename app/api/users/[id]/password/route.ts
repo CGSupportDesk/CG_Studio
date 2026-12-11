@@ -6,7 +6,7 @@ import { assertAdmin } from '../../../../../src/server/authorization'
 import { validatePassword } from '../../../../../src/lib/password-policy'
 import { prisma } from '../../../../../src/server/prisma'
 
-const schema = z.object({ password: z.string().min(12).max(256) })
+const schema = z.object({ password: z.string().min(1).max(256) })
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const actor = await getCurrentUser(request)
@@ -26,7 +26,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     })
     return NextResponse.json({ ok: true })
   } catch (error) {
-    if (error instanceof z.ZodError) return NextResponse.json({ error: 'Password must be at least 12 characters' }, { status: 422 })
+    if (error instanceof z.ZodError) return NextResponse.json({ error: 'Password is required and must be 256 characters or fewer' }, { status: 422 })
     return NextResponse.json({ error: error instanceof Error ? error.message : 'Unable to reset password' }, { status: 403 })
   }
 }

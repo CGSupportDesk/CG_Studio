@@ -95,11 +95,12 @@ describe('LeadAxis export', () => {
 })
 
 describe('LeadAxis password policy', () => {
-  it('requires a strong password and rejects username reuse', () => {
-    expect(validatePassword('short', 'amal').valid).toBe(false)
-    expect(validatePassword('lowercaseonly12', 'amal').valid).toBe(false)
+  it('accepts simple non-empty passwords without complexity or username rules', () => {
+    expect(validatePassword('7447', 'admin').valid).toBe(true)
+    expect(validatePassword('123', 'kris').valid).toBe(true)
     expect(validatePassword('SecurePassword12', 'amal').valid).toBe(true)
-    expect(validatePassword('AmalSecure12', 'amal').valid).toBe(false)
+    expect(validatePassword('', 'amal').valid).toBe(false)
+    expect(validatePassword('a'.repeat(257), 'amal').valid).toBe(false)
   })
 })
 

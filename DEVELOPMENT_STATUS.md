@@ -30,7 +30,7 @@
 - The lead API uses the shared validator, requires a contact path, normalizes phone/email input, and returns validation errors before saving.
 - CSV serialization and strict header/row parsing are implemented and covered; administrator import/export route handlers are database-backed and permission-checked.
 - User and administrator operating guidance is documented in `USER_GUIDE.md` and `ADMIN_GUIDE.md`.
-- Password strength and username-reuse checks are implemented in `src/lib/password-policy.ts` and covered by Vitest.
+- Password handling accepts any non-empty value (up to 256 characters) and is covered by Vitest; passwords remain Argon2id-hashed server-side.
 - Server-only environment validation is implemented in `src/lib/env.ts` and covered by Vitest.
 - Next App Router login gate and route handlers are implemented under `app/api`.
 - Argon2id login, forced password changes, administrator resets, session revocation, persistent login-attempt records, and last-active-admin protection are implemented.
