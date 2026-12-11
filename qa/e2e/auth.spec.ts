@@ -96,6 +96,8 @@ test.describe('LeadAxis division isolation', () => {
   test('keeps Studio and EdTech employee leads isolated', async ({ page }) => {
     test.skip(process.env.E2E_LOCAL_SEED !== '1', 'Requires the isolated CI seed')
     await signIn(page, 'demo.studio')
+    await expect(page.getByRole('button', { name: 'Users', exact: true })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Team performance', exact: true })).toHaveCount(0)
     await expect(page.locator('button.lead-name-button').filter({ hasText: 'Studio Demo Lead' })).toBeVisible()
     await expect(page.locator('button.lead-name-button').filter({ hasText: 'EdTech Demo Lead' })).toHaveCount(0)
     await page.getByTitle('Sign out').click()
