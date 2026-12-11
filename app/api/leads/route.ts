@@ -12,7 +12,7 @@ const leadSchema = z.object({
   leadLink: z.string().trim().url().optional().or(z.literal('')),
   phone: z.string().trim().max(40).optional().or(z.literal('')),
   email: z.string().trim().email().optional().or(z.literal('')),
-  ownerName: z.string().trim().max(160).optional().or(z.literal('')),
+  ownerName: z.string().trim().min(1).max(160),
   classification: z.enum(['HOT', 'COLD']).default('COLD'),
   contactChannels: z.array(z.enum(['CALL', 'WHATSAPP', 'INSTAGRAM', 'EMAIL'])).default([]),
   comments: z.string().trim().max(5000).optional().or(z.literal('')),

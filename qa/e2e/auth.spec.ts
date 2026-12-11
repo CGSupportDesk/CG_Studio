@@ -64,6 +64,7 @@ test.describe('LeadAxis authenticated CRM smoke', () => {
     await page.getByRole('button', { name: 'Leads', exact: true }).click()
     await page.getByRole('button', { name: 'Add new lead', exact: true }).click()
     await page.getByRole('textbox', { name: 'Business name' }).fill(`E2E Lead ${Date.now()}`)
+    await page.getByRole('textbox', { name: 'Owner name' }).fill('E2E Owner')
     await page.getByRole('textbox', { name: 'Phone number' }).fill('+919999999999')
     const leadForm = page.locator('form.modal')
     const saveLead = leadForm.locator('button[type="submit"]')

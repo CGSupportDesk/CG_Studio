@@ -135,6 +135,7 @@ export default function App({ user }: { user: CurrentUser }) {
   const [loading, setLoading] = useState(true);
   const [formError, setFormError] = useState("");
   const [newLeadName, setNewLeadName] = useState("");
+  const [newLeadOwnerName, setNewLeadOwnerName] = useState("");
   const [newLeadPhone, setNewLeadPhone] = useState("");
   const [newLeadEmail, setNewLeadEmail] = useState("");
   const [newLeadLink, setNewLeadLink] = useState("");
@@ -287,6 +288,7 @@ export default function App({ user }: { user: CurrentUser }) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         businessName: newLeadName,
+        ownerName: newLeadOwnerName,
         phone: newLeadPhone,
         email: newLeadEmail,
         leadLink: newLeadLink,
@@ -311,6 +313,7 @@ export default function App({ user }: { user: CurrentUser }) {
     }
     setShowModal(false);
     setNewLeadName("");
+    setNewLeadOwnerName("");
     setNewLeadPhone("");
     setNewLeadEmail("");
     setNewLeadLink("");
@@ -1121,6 +1124,15 @@ export default function App({ user }: { user: CurrentUser }) {
                   onChange={(event) => setNewLeadName(event.target.value)}
                   required
                   placeholder="e.g. Acme Studio"
+                />
+              </label>
+              <label>
+                Owner name
+                <input
+                  value={newLeadOwnerName}
+                  onChange={(event) => setNewLeadOwnerName(event.target.value)}
+                  required
+                  placeholder="e.g. Priya Sharma"
                 />
               </label>
               <label>
