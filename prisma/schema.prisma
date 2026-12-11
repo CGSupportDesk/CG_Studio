@@ -73,6 +73,7 @@ model User {
   usernameNormalized    String        @unique
   email                 String?
   phone                 String?
+  joiningDate           DateTime?
   passwordHash          String
   role                  Role          @default(SALES_EXECUTIVE)
   status                AccountStatus @default(ACTIVE)

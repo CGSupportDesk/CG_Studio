@@ -4,7 +4,7 @@ import { getCurrentUser } from '../../../../src/server/auth'
 import { assertAdmin } from '../../../../src/server/authorization'
 import { prisma } from '../../../../src/server/prisma'
 
-const updateSchema = z.object({ name: z.string().trim().min(1).max(160), email: z.string().trim().email().nullable(), phone: z.string().trim().max(40).nullable(), divisionId: z.string().min(1), role: z.enum(['ADMIN', 'SALES_EXECUTIVE']) })
+const updateSchema = z.object({ name: z.string().trim().min(1).max(160), email: z.string().trim().email().nullable(), phone: z.string().trim().max(40).nullable(), joiningDate: z.string().date().nullable(), divisionId: z.string().min(1), role: z.enum(['ADMIN', 'SALES_EXECUTIVE']) })
 
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const actor = await getCurrentUser(request)
@@ -26,7 +26,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     }
     const division = await prisma.division.findUnique({ where: { id: input.divisionId, active: true } })
     if (!division) return NextResponse.json({ error: 'Division not found' }, { status: 422 })
-    const updated = await prisma.user.update({ where: { id }, data: { name: input.name, email: input.email || null, phone: input.phone || null, divisionId: input.divisionId, role: input.role } })
+    const updated = await prisma.user.update({ where: { id }, data: { name: input.name, email: input.email || null, phone: input.phone || null, joiningDate: input.joiningDate ? new Date(`${input.joiningDate}T00:00:00.000Z`) : null, divisionId: input.divisionId, role: input.role } })
     await prisma.auditLog.create({ data: { action: 'USER_UPDATED', entityType: 'User', entityId: id, after: { name: updated.name, role: updated.role, divisionId: updated.divisionId }, userId: actor.id } })
     return NextResponse.json({ user: { id: updated.id, employeeId: updated.employeeId, name: updated.name, username: updated.username, role: updated.role, status: updated.status, divisionId: updated.divisionId } })
   } catch (error) {
