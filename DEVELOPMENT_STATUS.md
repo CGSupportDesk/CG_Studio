@@ -65,6 +65,7 @@
 - GitHub Actions run 46 for commit `dce8d5b` completed successfully, including the isolated PostgreSQL migration and integration test, typecheck, lint, and production build; public Playwright steps were correctly skipped because no E2E base URL variable is configured.
 - GitHub Actions run 51 for commit `d89c3cf` completed successfully, including both real PostgreSQL persistence and division/ownership isolation tests, typecheck, lint, and production build; public Playwright steps remained correctly skipped without an E2E base URL.
 - GitHub Actions run 63 for commit `b3f7d4e` completed successfully, including migrations, both PostgreSQL integration tests, typecheck, lint, and production build; Playwright steps remained correctly skipped without an isolated public E2E target.
+- GitHub Actions run 66 for commit `2f033bb` completed successfully, including migrations, both PostgreSQL integration tests, typecheck, lint, and production build; Playwright steps remained correctly skipped without an isolated public E2E target.
 - Playwright authentication smoke coverage is configured in `qa/e2e/auth.spec.ts`; the last deployed public build passed all four pre-Remember-me smoke tests.
 - The opt-in authenticated Playwright smoke now covers login, lead creation, pipeline/calendar navigation, and logout when `E2E_USERNAME`/`E2E_PASSWORD` are supplied for an isolated deployment.
 - The scheduled reminder helper is covered by unit tests for exact bearer authorization and stable daily deduplication; live Vercel cron execution still depends on deployment verification.
