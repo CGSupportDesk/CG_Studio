@@ -4,7 +4,7 @@ import { getCurrentUser } from '../../../../src/server/auth'
 import { prisma } from '../../../../src/server/prisma'
 import { assertLeadAccess } from '../../../../src/lib/authz'
 
-const updateSchema = z.object({ status: z.enum(['COMPLETED', 'CANCELLED']), note: z.string().trim().max(1000).optional() })
+const updateSchema = z.object({ status: z.enum(['COMPLETED', 'CANCELLED']), note: z.string().trim().max(1000).optional(), rescheduleAt: z.string().datetime().optional() })
 
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const user = await getCurrentUser(request)
@@ -15,10 +15,14 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     const existing = await prisma.followUp.findUnique({ where: { id }, include: { lead: true } })
     if (!existing) return NextResponse.json({ error: 'Follow-up not found' }, { status: 404 })
     assertLeadAccess(user, existing.lead)
+    if (input.rescheduleAt && input.status !== 'CANCELLED') return NextResponse.json({ error: 'Rescheduling must cancel the current follow-up' }, { status: 422 })
+    if (input.rescheduleAt && new Date(input.rescheduleAt) <= new Date()) return NextResponse.json({ error: 'Rescheduled time must be in the future' }, { status: 422 })
     const updated = await prisma.$transaction(async tx => {
       const followUp = await tx.followUp.update({ where: { id }, data: { status: input.status, completedAt: input.status === 'COMPLETED' ? new Date() : null, note: input.note ?? existing.note } })
-      await tx.activity.create({ data: { type: 'FOLLOW_UP_COMPLETED', body: input.note?.trim() || `Follow-up ${input.status.toLowerCase()}`, leadId: existing.leadId, userId: user.id, metadata: { followUpId: id, status: input.status } } })
-      return followUp
+      let replacement = null
+      if (input.rescheduleAt) replacement = await tx.followUp.create({ data: { scheduledAt: new Date(input.rescheduleAt), note: input.note ?? existing.note, leadId: existing.leadId, userId: existing.userId } })
+      await tx.activity.create({ data: { type: 'FOLLOW_UP_COMPLETED', body: input.rescheduleAt ? (input.note?.trim() || 'Follow-up rescheduled') : (input.note?.trim() || `Follow-up ${input.status.toLowerCase()}`), leadId: existing.leadId, userId: user.id, metadata: { followUpId: id, replacementFollowUpId: replacement?.id ?? null, status: input.rescheduleAt ? 'RESCHEDULED' : input.status, rescheduledAt: input.rescheduleAt ?? null } } })
+      return { followUp, replacement }
     })
     return NextResponse.json({ followUp: updated })
   } catch (error) {
