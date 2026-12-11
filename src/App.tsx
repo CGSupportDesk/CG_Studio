@@ -90,7 +90,7 @@ export default function App({ user }: { user: CurrentUser }) {
     setShowModal(false); setNewLeadName(''); setNewLeadPhone(''); setNewLeadEmail(''); setNewLeadLink(''); setNewLeadFollowUp(''); setNewLeadClassification('COLD'); setNewLeadChannels([]); setNewLeadComments(''); setNewLeadValue(''); setNewLeadSource(''); setNewLeadServiceInterest(''); notify('Lead saved successfully'); await reloadLeads()
   }
 
-  function exportLeads() { window.location.assign('/api/leads/export') }
+  function exportLeads() { if (user.role !== 'ADMIN') { notify('Administrator permission required for exports'); return }; window.location.assign('/api/leads/export') }
   async function importLeads(file: File) {
     if (user.role !== 'ADMIN') { notify('Administrator permission required for imports'); return }
     const form = new FormData(); form.set('file', file)
