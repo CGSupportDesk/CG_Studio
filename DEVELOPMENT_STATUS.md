@@ -55,7 +55,7 @@
 - Settings is now a functional account/security screen with password rotation and active-session revocation.
 - The Prisma initial migration and safe master-data seed are committed; `npm run admin:create` is a deliberate interactive bootstrap command.
 - Node.js 22 is pinned in `.nvmrc`; `npm run verify` is the combined local verification gate.
-- `npm run test:integration` now targets an isolated PostgreSQL test suite; GitHub Actions provisions PostgreSQL 16, applies migrations, and runs the transactional persistence test without production credentials.
+- `npm run test:integration` now targets an isolated PostgreSQL test suite; GitHub Actions provisions PostgreSQL 16, applies migrations, and runs transactional persistence plus real division/ownership query-isolation tests without production credentials.
 - GitHub Actions run 46 for commit `dce8d5b` completed successfully, including the isolated PostgreSQL migration and integration test, typecheck, lint, and production build; public Playwright steps were correctly skipped because no E2E base URL variable is configured.
 - Playwright authentication smoke coverage is configured in `qa/e2e/auth.spec.ts`; the last deployed public build passed all four pre-Remember-me smoke tests.
 - The opt-in authenticated Playwright smoke now covers login, lead creation, pipeline/calendar navigation, and logout when `E2E_USERNAME`/`E2E_PASSWORD` are supplied for an isolated deployment.

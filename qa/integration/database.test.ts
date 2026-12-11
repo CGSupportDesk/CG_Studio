@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
 import { afterAll, describe, expect, it } from 'vitest'
+import { leadVisibilityWhere } from '../../src/server/authorization'
 
 const integrationEnabled = Boolean(process.env.INTEGRATION_DATABASE_URL)
 const describeIntegration = integrationEnabled ? describe : describe.skip
@@ -27,6 +28,34 @@ describeIntegration('LeadAxis PostgreSQL integration', () => {
       await prisma.lead.deleteMany({ where: { divisionId: division.id } })
       await prisma.user.delete({ where: { id: user.id } })
       await prisma.division.delete({ where: { id: division.id } })
+    }
+  })
+
+  it('enforces division and owner scopes in real PostgreSQL queries', async () => {
+    const suffix = randomUUID()
+    const [studio, edtech] = await Promise.all([
+      prisma.division.create({ data: { name: `Studio ${suffix}`, description: 'Test-only division' } }),
+      prisma.division.create({ data: { name: `EdTech ${suffix}`, description: 'Test-only division' } }),
+    ])
+    const admin = await prisma.user.create({ data: { employeeId: `ADM-${suffix.slice(0, 10)}`, name: 'Integration Admin', username: `admin-${suffix}`, usernameNormalized: `admin-${suffix}`, passwordHash: 'test-hash', role: 'ADMIN', divisionId: studio.id } })
+    const studioOwner = await prisma.user.create({ data: { employeeId: `STU-${suffix.slice(0, 10)}`, name: 'Studio Owner', username: `studio-${suffix}`, usernameNormalized: `studio-${suffix}`, passwordHash: 'test-hash', divisionId: studio.id } })
+    const studioPeer = await prisma.user.create({ data: { employeeId: `STP-${suffix.slice(0, 10)}`, name: 'Studio Peer', username: `peer-${suffix}`, usernameNormalized: `peer-${suffix}`, passwordHash: 'test-hash', divisionId: studio.id } })
+    const edtechOwner = await prisma.user.create({ data: { employeeId: `EDU-${suffix.slice(0, 10)}`, name: 'EdTech Owner', username: `edtech-${suffix}`, usernameNormalized: `edtech-${suffix}`, passwordHash: 'test-hash', divisionId: edtech.id } })
+    const leads = await Promise.all([
+      prisma.lead.create({ data: { reference: `STU-${suffix}`, businessName: 'Studio Lead', contactChannels: [], divisionId: studio.id, ownerId: studioOwner.id, createdById: studioOwner.id, updatedById: studioOwner.id } }),
+      prisma.lead.create({ data: { reference: `STP-${suffix}`, businessName: 'Studio Peer Lead', contactChannels: [], divisionId: studio.id, ownerId: studioPeer.id, createdById: studioPeer.id, updatedById: studioPeer.id } }),
+      prisma.lead.create({ data: { reference: `EDU-${suffix}`, businessName: 'EdTech Lead', contactChannels: [], divisionId: edtech.id, ownerId: edtechOwner.id, createdById: edtechOwner.id, updatedById: edtechOwner.id } }),
+    ])
+    try {
+      const userShape = (user: typeof admin) => ({ id: user.id, employeeId: user.employeeId, name: user.name, username: user.username, email: user.email, role: user.role, status: user.status, forcePasswordChange: user.forcePasswordChange, divisionId: user.divisionId, division: { id: user.divisionId, name: 'test' } })
+      await expect(prisma.lead.findMany({ where: leadVisibilityWhere(userShape(studioOwner)), orderBy: { reference: 'asc' } })).resolves.toHaveLength(1)
+      await expect(prisma.lead.findMany({ where: leadVisibilityWhere(userShape(edtechOwner)) })).resolves.toHaveLength(1)
+      await expect(prisma.lead.findMany({ where: leadVisibilityWhere(userShape(admin)) })).resolves.toHaveLength(3)
+      expect(leads.map(lead => lead.reference).sort()).toEqual([`EDU-${suffix}`, `STP-${suffix}`, `STU-${suffix}`].sort())
+    } finally {
+      await prisma.lead.deleteMany({ where: { id: { in: leads.map(lead => lead.id) } } })
+      await prisma.user.deleteMany({ where: { id: { in: [admin.id, studioOwner.id, studioPeer.id, edtechOwner.id] } } })
+      await prisma.division.deleteMany({ where: { id: { in: [studio.id, edtech.id] } } })
     }
   })
 })
