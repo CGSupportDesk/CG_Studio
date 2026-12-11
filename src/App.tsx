@@ -159,28 +159,34 @@ export default function App({ user }: { user: CurrentUser }) {
     setToast(message);
     window.setTimeout(() => setToast(""), 2600);
   };
-  const reloadLeads = useCallback((page = leadPage) => {
-    const params = new URLSearchParams({ page: String(page), pageSize: "25" });
-    if (query.trim()) params.set("search", query.trim());
-    if (division !== "All divisions") params.set("division", division);
-    if (classificationFilter !== "ALL")
-      params.set("classification", classificationFilter);
-    if (stageFilter !== "ALL")
-      params.set("stage", stageFilter.replaceAll(" ", "_").toUpperCase());
-    setLoading(true);
-    return fetch(`/api/leads?${params.toString()}`)
-      .then((response) =>
-        response.ok
-          ? response.json()
-          : Promise.reject(new Error("Unable to load leads")),
-      )
-      .then((payload) => {
-        setLeadList(payload.items.map(toUiLead));
-        setLeadTotal(payload.total);
-        setLeadPage(payload.page);
-      })
-      .finally(() => setLoading(false));
-  }, [classificationFilter, division, leadPage, query, stageFilter]);
+  const reloadLeads = useCallback(
+    (page = leadPage) => {
+      const params = new URLSearchParams({
+        page: String(page),
+        pageSize: "25",
+      });
+      if (query.trim()) params.set("search", query.trim());
+      if (division !== "All divisions") params.set("division", division);
+      if (classificationFilter !== "ALL")
+        params.set("classification", classificationFilter);
+      if (stageFilter !== "ALL")
+        params.set("stage", stageFilter.replaceAll(" ", "_").toUpperCase());
+      setLoading(true);
+      return fetch(`/api/leads?${params.toString()}`)
+        .then((response) =>
+          response.ok
+            ? response.json()
+            : Promise.reject(new Error("Unable to load leads")),
+        )
+        .then((payload) => {
+          setLeadList(payload.items.map(toUiLead));
+          setLeadTotal(payload.total);
+          setLeadPage(payload.page);
+        })
+        .finally(() => setLoading(false));
+    },
+    [classificationFilter, division, leadPage, query, stageFilter],
+  );
   const reloadSummary = () =>
     fetch("/api/dashboard/summary")
       .then((response) =>
@@ -204,7 +210,14 @@ export default function App({ user }: { user: CurrentUser }) {
       );
     }, 200);
     return () => window.clearTimeout(timer);
-  }, [classificationFilter, division, leadPage, query, reloadLeads, stageFilter]);
+  }, [
+    classificationFilter,
+    division,
+    leadPage,
+    query,
+    reloadLeads,
+    stageFilter,
+  ]);
   useEffect(() => {
     reloadSummary().catch((error) =>
       notify(
@@ -607,7 +620,7 @@ export default function App({ user }: { user: CurrentUser }) {
                   : "none",
             }}
           >
-            <ReportsView notify={notify} />
+            <ReportsView notify={notify} isAdmin={user.role === "ADMIN"} />
           </div>
           <div
             style={{ display: active === "Notifications" ? "block" : "none" }}
@@ -919,7 +932,9 @@ export default function App({ user }: { user: CurrentUser }) {
                     <button
                       className="page-btn"
                       disabled={leadPage <= 1}
-                      onClick={() => setLeadPage((page) => Math.max(1, page - 1))}
+                      onClick={() =>
+                        setLeadPage((page) => Math.max(1, page - 1))
+                      }
                     >
                       Previous
                     </button>
@@ -929,7 +944,9 @@ export default function App({ user }: { user: CurrentUser }) {
                     <button
                       className="page-btn"
                       disabled={leadPage >= totalPages}
-                      onClick={() => setLeadPage((page) => Math.min(totalPages, page + 1))}
+                      onClick={() =>
+                        setLeadPage((page) => Math.min(totalPages, page + 1))
+                      }
                     >
                       Next
                     </button>
